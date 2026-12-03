@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { productoPorId } from "@/data/productos";
 import { useCart } from "@/context/CartContext";
 import { clp } from "@/lib/format";
 import { Crumbs } from "./Crumbs";
@@ -9,7 +8,7 @@ import { ProductImage } from "./ProductImage";
 
 /** Líneas del pedido (editables en el carrito, solo lectura en el checkout). */
 export function CartLines({ editable }: { editable: boolean }) {
-  const { cart, setQty } = useCart();
+  const { cart, setQty, productoPorId } = useCart();
   return (
     <>
       {Object.keys(cart).map((k) => {

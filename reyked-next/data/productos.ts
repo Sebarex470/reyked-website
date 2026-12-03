@@ -59,9 +59,16 @@ export const estadoProducto = (p: Producto): EstadoProducto =>
 
 /** Orden "Destacados": primero lo que se puede comprar y tiene foto; luego lo disponible; al final agotados y a consultar. */
 const rango = (p: Producto) => (comprable(p) ? 0 : p.p > 0 ? 2 : 1) * 2 + (p.img ? 0 : 1);
-export const destacados: Producto[] = [...P].sort((a, b) => rango(a) - rango(b) || b.stock - a.stock || a.n.localeCompare(b.n, "es"));
+export function ordenarDestacados(productos: Producto[]) {
+  return [...productos].sort((a, b) => rango(a) - rango(b) || b.stock - a.stock || a.n.localeCompare(b.n, "es"));
+}
 
-export const productosDestacados = destacados.filter((p) => comprable(p) && p.img).slice(0, 12);
+export const seleccionarDestacados = (productos: Producto[]) =>
+  ordenarDestacados(productos).filter((p) => comprable(p) && p.img).slice(0, 12);
+
+export const aplicarPrecio = (p: Producto, precios: Record<string, number>) =>
+  Object.hasOwn(precios, p.id) ? { ...p, p: precios[p.id] } : p;
+
 
 const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 

@@ -9,11 +9,13 @@ import { Dinero } from "./Dinero";
 import { Facturas } from "./Facturas";
 import { Clientes } from "./Clientes";
 import { Productos } from "./Productos";
+import { Operacion } from "./Operacion";
 
 const TABS = [
   ["resumen", "Resumen"],
   ["pedidos", "Pedidos"],
   ["dinero", "Dinero"],
+  ["operacion", "Operación"],
   ["facturas", "Facturas"],
   ["clientes", "Clientes"],
   ["productos", "Productos"],
@@ -61,7 +63,7 @@ export function AdminApp() {
         <div className="logo">REY<b>KED</b><small>Administración</small></div>
         <div className="btnrow">
           <a className="btn" href="/">Ver tienda</a>
-          <button className="btn" onClick={async () => { await api("logout", "POST").catch(() => {}); setEstado("fuera"); }}>Cerrar sesión</button>
+          <button className="btn" onClick={async () => { await api("logout", "POST").catch(() => {}); setDatos(null); setEstado("fuera"); }}>Cerrar sesión</button>
         </div>
       </header>
       <nav className="adm-tabs" aria-label="Secciones">
@@ -73,6 +75,7 @@ export function AdminApp() {
       {tab === "resumen" && <Resumen {...props} />}
       {tab === "pedidos" && <Pedidos {...props} />}
       {tab === "dinero" && <Dinero {...props} />}
+      {tab === "operacion" && <Operacion {...props} />}
       {tab === "facturas" && <Facturas {...props} />}
       {tab === "clientes" && <Clientes {...props} />}
       {tab === "productos" && <Productos {...props} />}

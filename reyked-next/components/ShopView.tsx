@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CATS_ACTIVAS, P, buscarProductos, catName, comprable, destacados, type CategoriaKey } from "@/data/productos";
+import { CATS_ACTIVAS, buscarProductos, catName, comprable, ordenarDestacados, type CategoriaKey, type Producto } from "@/data/productos";
+import { useCart } from "@/context/CartContext";
 import { Crumbs } from "./Crumbs";
 import { ProductCard } from "./ProductCard";
 
@@ -17,6 +18,7 @@ const ORDENES: [Orden, string][] = [
 const POR_PAGINA = 24;
 
 export function ShopView({ cat }: { cat: CategoriaKey | "all" }) {
+  const { productos } = useCart();
   const params = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -26,13 +28,13 @@ export function ShopView({ cat }: { cat: CategoriaKey | "all" }) {
   const sort: Orden = ORDENES.some(([k]) => k === rawSort) ? (rawSort as Orden) : "pop";
   const [visibles, setVisibles] = useState(POR_PAGINA);
 
-  const enCategoria = P.filter((p) => cat === "all" || p.c === cat);
+  const enCategoria = productos.filter((p) => cat === "all" || p.c === cat);
   const tipos = cat === "all" ? [] : [...new Set(enCategoria.map((p) => p.s))].sort((a, b) => a.localeCompare(b, "es"));
-  const enFiltro = (sort === "pop" ? destacados : P).filter(
+  const enFiltro = (sort === "pop" ? ordenarDestacados(productos) : productos).filter(
     (p) => (cat === "all" || p.c === cat) && (!tipo || p.s === tipo),
   );
   const base = buscarProductos(enFiltro, q);
-  const precio = (p: (typeof P)[number]) => (p.p === 0 ? Infinity : p.p);
+  const precio = (p: Producto) => (p.p === 0 ? Infinity : p.p);
   const list = sort === "low" ? [...base].sort((a, b) => precio(a) - precio(b))
     : sort === "high" ? [...base].sort((a, b) => (b.p || -1) - (a.p || -1))
     : sort === "az" ? [...base].sort((a, b) => a.n.localeCompare(b.n, "es")) : base;

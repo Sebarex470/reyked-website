@@ -7,9 +7,13 @@ import { Toast } from "@/components/Toast";
 import { Reveal } from "@/components/Reveal";
 import { WHATSAPP_URL } from "@/lib/site";
 
-export default function TiendaLayout({ children }: { children: React.ReactNode }) {
+import { preciosPublicos } from "@/lib/server/precios";
+
+export const dynamic = "force-dynamic";
+
+export default async function TiendaLayout({ children }: { children: React.ReactNode }) {
   return (
-    <CartProvider>
+    <CartProvider precios={await preciosPublicos()}>
       <TopBar />
       <Suspense fallback={<header className="main"><div className="wrap hd" style={{ minHeight: 60 }} /></header>}>
         <Header />

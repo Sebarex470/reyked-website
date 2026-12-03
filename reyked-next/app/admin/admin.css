@@ -55,3 +55,9 @@
   .adm-grid-form{grid-template-columns:repeat(3,1fr);align-items:end}
   .adm-grid-form .btn{grid-column:auto}
 }
+
+.adm-filtros-operacion{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.adm-mes-operacion{max-width:260px;margin-bottom:12px}
+
+.adm-precio{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.adm-precio .btn{padding:7px 10px;white-space:nowrap}

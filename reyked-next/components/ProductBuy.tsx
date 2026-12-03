@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { estadoProducto, productoPorId } from "@/data/productos";
+import { estadoProducto } from "@/data/productos";
+import { useCart } from "@/context/CartContext";
 import { useBuyActions } from "./AddButton";
 
 /** Selector de cantidad y acciones de compra de la ficha de producto. */
 export function ProductBuy({ id }: { id: string }) {
+  const { productoPorId } = useCart();
   const p = productoPorId[id];
   const e = estadoProducto(p);
   const [q, setQ] = useState(1);

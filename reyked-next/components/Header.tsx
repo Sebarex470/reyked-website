@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CATS_ACTIVAS, buscarProductos, productosDestacados } from "@/data/productos";
+import { CATS_ACTIVAS, buscarProductos, seleccionarDestacados } from "@/data/productos";
 import { useCart } from "@/context/CartContext";
 import { STORE_NAME, STORE_TAGLINE } from "@/lib/site";
 
@@ -18,7 +18,7 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const params = useSearchParams();
-  const { totals, bumpKey } = useCart();
+  const { totals, bumpKey, productos } = useCart();
   const [navOpen, setNavOpen] = useState(false);
   const [menu, setMenu] = useState<Menu>(null);
   const [q, setQ] = useState(params.get("q") ?? "");
@@ -26,7 +26,7 @@ export function Header() {
   const searchInput = useRef<HTMLInputElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   const navRef = useRef<HTMLElement>(null);
-  const suggestions = suggestionsOpen ? buscarProductos(productosDestacados, q).slice(0, 5) : [];
+  const suggestions = suggestionsOpen ? buscarProductos(seleccionarDestacados(productos), q).slice(0, 5) : [];
 
   const section = pathname.startsWith("/tienda") || pathname.startsWith("/producto") ? "tienda"
     : pathname === "/nosotros" ? "nosotros"

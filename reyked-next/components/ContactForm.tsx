@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { estadoProducto, productoPorId } from "@/data/productos";
+import { estadoProducto } from "@/data/productos";
+import { useCart } from "@/context/CartContext";
 import { WHATSAPP_URL } from "@/lib/site";
 
 const mensajeProducto = (n: string, e: ReturnType<typeof estadoProducto>) =>
@@ -11,6 +12,7 @@ const mensajeProducto = (n: string, e: ReturnType<typeof estadoProducto>) =>
   : `Hola Reyked, quiero cotizar ___ unidades de ${n}. ¿Tienen precio por volumen?`;
 
 export function ContactForm() {
+  const { productoPorId } = useCart();
   const params = useSearchParams();
   const prod = productoPorId[params.get("producto") ?? ""];
   const [out, setOut] = useState<React.ReactNode>("Se abre en WhatsApp con tu mensaje listo para enviar.");

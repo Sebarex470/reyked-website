@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CATS_ACTIVAS, P, productosDestacados } from "@/data/productos";
+import { preciosPublicos } from "@/lib/server/precios";
+import { CATS_ACTIVAS, P, aplicarPrecio, seleccionarDestacados } from "@/data/productos";
 import { clp } from "@/lib/format";
 import { Glyph } from "@/components/Glyph";
 import { ProductImage } from "@/components/ProductImage";
@@ -8,7 +9,9 @@ import { FeaturedCarousel } from "@/components/FeaturedCarousel";
 import { HeroGrid } from "@/components/HeroGrid";
 import { Human } from "@/components/Human";
 
-export default function Inicio() {
+export default async function Inicio() {
+  const precios = await preciosPublicos();
+  const productosDestacados = seleccionarDestacados(P.map(p => aplicarPrecio(p, precios)));
   // "Lo más pedido": productos con foto y stock, empezando por los de mayor stock.
   const top = productosDestacados.slice(0, 3);
   const ribbon = "Seguridad industrial ◆ Aseo ◆ Seguridad vial ◆ Envíos a todo Chile ◆ Retiro en Concepción ◆ ";

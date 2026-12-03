@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { P, catName, estadoProducto, productoPorId } from "@/data/productos";
+import { P, aplicarPrecio, catName, estadoProducto, productoPorId } from "@/data/productos";
 import { clp, conIva } from "@/lib/format";
 import { SITE_URL, STORE_ADDRESS, STORE_NAME } from "@/lib/site";
+import { preciosPublicos } from "@/lib/server/precios";
 import { Crumbs } from "@/components/Crumbs";
 import { ProductBuy } from "@/components/ProductBuy";
 import { ProductCard, StockLabel } from "@/components/ProductCard";
@@ -28,10 +29,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Producto({ params }: Props) {
   const { id } = await params;
-  const p = productoPorId[id];
-  if (!p) notFound();
+  const original = productoPorId[id];
+  if (!original) notFound();
+  const precios = await preciosPublicos();
+  const p = aplicarPrecio(original, precios);
   const e = estadoProducto(p);
-  const rel = P.filter((x) => x.c === p.c && x.s === p.s && x.id !== p.id).concat(P.filter((x) => x.c === p.c && x.s !== p.s && x.id !== p.id)).filter((x) => x.p > 0 && x.stock > 0).slice(0, 4);
+  const rel = P.filter((x) => x.c === p.c && x.s === p.s && x.id !== p.id).concat(P.filter((x) => x.c === p.c && x.s !== p.s && x.id !== p.id)).map((x) => aplicarPrecio(x, precios)).filter((x) => x.p > 0 && x.stock > 0).slice(0, 4);
 
   // Datos estructurados (SEO). Precio con IVA, que es lo que paga el cliente; sin oferta si el precio es a consultar.
   const jsonLd = {

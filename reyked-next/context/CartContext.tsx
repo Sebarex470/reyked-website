@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { IVA, comprable, productoPorId } from "@/data/productos";
+import { IVA, P, aplicarPrecio, comprable, type Producto } from "@/data/productos";
 
 const KEY = "reyked-cart";
 
@@ -15,6 +15,8 @@ interface ToastState {
 
 interface CartCtx {
   cart: Cart;
+  productos: Producto[];
+  productoPorId: Record<string, Producto>;
   /** true cuando el carrito ya se leyó de localStorage (evita redirigir por un carrito "vacío" transitorio). */
   ready: boolean;
   totals: { sub: number; iva: number; total: number; n: number };
@@ -36,7 +38,9 @@ export function useCart() {
   return c;
 }
 
-export function CartProvider({ children }: { children: React.ReactNode }) {
+export function CartProvider({ children, precios }: { children: React.ReactNode; precios: Record<string, number> }) {
+  const productos = useMemo(() => P.map(p => aplicarPrecio(p, precios)), [precios]);
+  const productoPorId = useMemo(() => Object.fromEntries(productos.map(p => [p.id, p])), [productos]);
   const [cart, setCart] = useState<Cart>({});
   const [loaded, setLoaded] = useState(false);
   const [bumpKey, setBumpKey] = useState(0);
@@ -61,7 +65,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       /* sin almacenamiento o JSON inválido */
     }
     setLoaded(true);
-  }, []);
+  }, [productoPorId]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -73,9 +77,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [cart, loaded]);
 
   const add = useCallback((id: string, n = 1) => {
-    const max = Math.min(999, productoPorId[id]?.stock ?? 0);
+    const producto = productoPorId[id];
+    if (!producto || !comprable(producto)) return;
+    const max = Math.min(999, producto.stock);
     setCart((c) => ({ ...c, [id]: Math.min(max, (c[id] || 0) + n) }));
-  }, []);
+  }, [productoPorId]);
 
   const setQty = useCallback((id: string, q: number) => {
     setCart((c) => {
@@ -84,7 +90,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       else next[id] = Math.min(999, productoPorId[id]?.stock ?? 0, q);
       return next;
     });
-  }, []);
+  }, [productoPorId]);
 
   const clear = useCallback(() => setCart({}), []);
 
@@ -105,11 +111,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
     const iva = Math.round(sub * IVA);
     return { sub, iva, total: sub + iva, n };
-  }, [cart]);
+  }, [cart, productoPorId]);
 
   const value = useMemo(
-    () => ({ cart, ready: loaded, totals, add, setQty, clear, toast, notify, bumpKey, bump }),
-    [cart, loaded, totals, add, setQty, clear, toast, notify, bumpKey, bump],
+    () => ({ cart, productos, productoPorId, ready: loaded, totals, add, setQty, clear, toast, notify, bumpKey, bump }),
+    [cart, productos, productoPorId, loaded, totals, add, setQty, clear, toast, notify, bumpKey, bump],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

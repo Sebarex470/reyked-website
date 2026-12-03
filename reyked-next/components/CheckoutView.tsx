@@ -10,7 +10,7 @@ import { Crumbs } from "./Crumbs";
 import { CartLines, TotBlock } from "./CartView";
 
 export function CheckoutView() {
-  const { cart, totals, ready, clear } = useCart();
+  const { cart, totals, ready, clear, productoPorId } = useCart();
   const router = useRouter();
   const [envio, setEnvio] = useState(false);
   const [err, setErr] = useState("");
@@ -42,14 +42,17 @@ export function CheckoutView() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: Object.keys(cart).map((id) => ({ id, q: cart[id] })),
+          items: Object.keys(cart).map((id) => ({ id, q: cart[id], precioNeto: productoPorId[id].p })),
           cliente: { nombre: name, tel: phone, mail, rut },
           entrega: envio ? "envio" : "retiro",
           dir: envio ? addr : "",
         }),
       });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data.error || "No se pudo registrar el pedido.");
+      if (!r.ok) {
+        if (r.status === 400) router.refresh();
+        throw new Error(data.error || "No se pudo registrar el pedido.");
+      }
       const c: Comprobante = {
         id: data.id, items: data.items, sub: data.sub, iva: data.iva, total: data.total,
         del: envio ? "Envío a todo Chile (por pagar)" : `Retiro en tienda (${STORE_ADDRESS})`,

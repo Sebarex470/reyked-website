@@ -7,6 +7,7 @@ export interface Store {
   list<T>(coll: string): Promise<T[]>;
   get<T>(coll: string, id: string): Promise<T | null>;
   put<T>(coll: string, id: string, value: T): Promise<void>;
+  putIfAbsent<T>(coll: string, id: string, value: T): Promise<boolean>;
   del(coll: string, id: string): Promise<void>;
 }
 
@@ -36,6 +37,13 @@ function fileStore(dir: string): Store {
     list: async <T,>(c: string) => Object.values(await read(c)) as T[],
     get: async <T,>(c: string, id: string) => ((await read(c))[id] as T) ?? null,
     put: (c, id, v) => lock(async () => { const d = await read(c); d[id] = v; await write(c, d); }),
+    putIfAbsent: (c, id, v) => lock(async () => {
+      const d = await read(c);
+      if (Object.hasOwn(d, id)) return false;
+      d[id] = v;
+      await write(c, d);
+      return true;
+    }),
     del: (c, id) => lock(async () => { const d = await read(c); delete d[id]; await write(c, d); }),
   };
 }
@@ -66,6 +74,7 @@ function redisStore(url: string, token: string): Store {
       return v ? (JSON.parse(v) as T) : null;
     },
     async put(c, id, v) { await cmd("HSET", key(c), id, JSON.stringify(v)); },
+    async putIfAbsent(c, id, v) { return (await cmd("HSETNX", key(c), id, JSON.stringify(v))) === 1; },
     async del(c, id) { await cmd("HDEL", key(c), id); },
   };
 }

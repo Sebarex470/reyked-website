@@ -1,7 +1,8 @@
 import "server-only";
 import crypto from "node:crypto";
-import { IVA, comprable, productoPorId } from "@/data/productos";
+import { IVA, aplicarPrecio, comprable, productoPorId } from "@/data/productos";
 import type { Ajustes, Pedido } from "@/lib/tipos";
+import { preciosGuardados } from "./precios";
 import { getStore } from "./store";
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -19,12 +20,14 @@ export async function ajustes(): Promise<Ajustes> {
 export async function armarPedido(body: unknown): Promise<Pedido | string> {
   const b = (body ?? {}) as Record<string, unknown>;
   if (!Array.isArray(b.items) || !b.items.length || b.items.length > 50) return "Tu carrito está vacío.";
-  const costos = await costosGuardados();
+  const [costos, precios] = await Promise.all([costosGuardados(), preciosGuardados()]);
   const items: Pedido["items"] = [];
-  for (const raw of b.items as { id?: unknown; q?: unknown }[]) {
-    const p = typeof raw?.id === "string" ? productoPorId[raw.id] : undefined;
+  for (const raw of b.items as { id?: unknown; q?: unknown; precioNeto?: unknown }[]) {
+    const original = typeof raw?.id === "string" && Object.hasOwn(productoPorId, raw.id) ? productoPorId[raw.id] : undefined;
+    const p = original ? aplicarPrecio(original, precios) : undefined;
     const q = Number(raw?.q);
     if (!p || !comprable(p)) return "Uno de los productos ya no está disponible.";
+    if (raw.precioNeto !== undefined && raw.precioNeto !== p.p) return `El precio de "${p.n}" cambió. Revisa el total antes de confirmar.`;
     if (!Number.isInteger(q) || q < 1 || q > 999) return "Cantidad inválida.";
     if (q > p.stock) return `Solo quedan ${p.stock} unidades de "${p.n}".`;
     items.push({ id: p.id, n: p.n, q, p: p.p, costo: costos[p.id] ?? 0 });
