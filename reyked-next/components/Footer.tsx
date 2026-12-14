@@ -34,7 +34,7 @@ export function Footer() {
               <li><Link href="/contacto">Contacto</Link></li>
               <li><Link href={TERMS_PATH}>Términos y condiciones</Link></li>
               <li><Link href={PRIVACY_PATH}>Política de privacidad</Link></li>
-              <li><Link href={COOKIES_PATH}>Política de cookies</Link></li>
+              <li><Link href={COOKIES_PATH + "#preferencias"}>Cookies y preferencias</Link></li>
             </ul>
           </nav>
           <div className="foot-contact">

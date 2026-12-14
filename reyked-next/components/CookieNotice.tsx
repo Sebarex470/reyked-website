@@ -1,47 +1,129 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { COOKIES_NOTICE_KEY, COOKIES_PATH } from "@/lib/legal";
 
-const changeEvent = "reyked-cookie-notice-change";
-let dismissedForVisit = false;
+type Choice = "analytics" | "necessary";
+const changed = "reyked-cookie-choice";
+let temporary: Choice | null = null;
+const container = "GTM-MZD73DT5";
 
 function subscribe(callback: () => void) {
-  window.addEventListener(changeEvent, callback);
+  window.addEventListener(changed, callback);
   window.addEventListener("storage", callback);
+  window.addEventListener("pageshow", callback);
   return () => {
-    window.removeEventListener(changeEvent, callback);
+    window.removeEventListener(changed, callback);
     window.removeEventListener("storage", callback);
+    window.removeEventListener("pageshow", callback);
   };
 }
 
-function noticeVisible() {
+function read(): Choice | null {
+  if (temporary) return temporary;
   try {
-    return !dismissedForVisit && localStorage.getItem(COOKIES_NOTICE_KEY) !== "dismissed";
+    const saved = localStorage.getItem(COOKIES_NOTICE_KEY);
+    return saved === "analytics" || saved === "necessary" ? saved : null;
   } catch {
-    return !dismissedForVisit;
+    return null;
   }
 }
 
-function dismissNotice() {
+function useChoice() {
+  return useSyncExternalStore(subscribe, read, () => null);
+}
+
+function save(choice: Choice) {
   try {
-    localStorage.setItem(COOKIES_NOTICE_KEY, "dismissed");
+    localStorage.setItem(COOKIES_NOTICE_KEY, choice);
+    temporary = null;
   } catch {
-    dismissedForVisit = true;
+    temporary = choice;
   }
-  window.dispatchEvent(new Event(changeEvent));
+  window.dispatchEvent(new Event(changed));
+}
+
+declare global {
+  interface Window { dataLayer?: unknown[]; }
+}
+
+// Google reads gtag commands as arguments objects on the standard data layer.
+function gtag(..._command: unknown[]) {
+  (window.dataLayer ??= []).push(arguments);
+}
+
+const adsDenied = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" };
+
+function clearAnalyticsCookies() {
+  for (const item of document.cookie.split(";")) {
+    const name = item.trim().split("=")[0];
+    if (!/^(_ga($|_)|_gid$|_gat($|_))/.test(name)) continue;
+    for (const domain of ["", "; Domain=" + location.hostname, "; Domain=reyked.cl"]) {
+      document.cookie = name + "=; Max-Age=0; Path=/" + domain;
+    }
+  }
 }
 
 export function CookieNotice() {
-  const visible = useSyncExternalStore(subscribe, noticeVisible, () => false);
-  if (!visible) return null;
+  const choice = useChoice();
+  const pathname = usePathname();
+  useEffect(() => {
+    // Read the browser value here too, since the server snapshot is undecided.
+    const accepted = read() === "analytics";
+    const script = document.getElementById("reyked-google-container");
+    if (!accepted && script) {
+      gtag("consent", "update", { analytics_storage: "denied", ...adsDenied });
+      clearAnalyticsCookies();
+      window.location.reload();
+      return;
+    }
+    if (!accepted || script || /^\/(admin|checkout|pedido|contacto)(\/|$)/.test(pathname)) return;
+    gtag("consent", "default", { analytics_storage: "denied", ...adsDenied });
+    gtag("set", "ads_data_redaction", true);
+    gtag("set", "allow_google_signals", false);
+    gtag("set", "allow_ad_personalization_signals", false);
+    gtag("consent", "update", { analytics_storage: "granted", ...adsDenied });
+    window.dataLayer!.push({ "gtm.start": Date.now(), event: "gtm.js" });
+    const tag = document.createElement("script");
+    tag.id = "reyked-google-container";
+    tag.async = true;
+    tag.referrerPolicy = "origin";
+    tag.src = "https://www.googletagmanager.com/gtm.js?id=" + container;
+    document.head.appendChild(tag);
+  }, [choice, pathname]);
 
+  if (choice || pathname === COOKIES_PATH) return null;
   return (
-    <aside className="cookie-notice" aria-label="Aviso sobre almacenamiento del navegador">
-      <strong>Almacenamiento del sitio</strong>
-      <p>Guardamos el carrito y el resumen del pedido en tu navegador. <Link href={COOKIES_PATH}>Política de cookies</Link></p>
-      <button className="btn primary" type="button" onClick={dismissNotice}>Entendido</button>
+    <aside className="cookie-notice" aria-label="Preferencias de cookies">
+      <strong>¿Nos ayudas a mejorar la tienda?</strong>
+      <p>El carrito usa almacenamiento necesario. Si aceptas la analítica, podremos medir qué páginas y productos reciben más visitas. Puedes comprar con cualquiera de las dos opciones.</p>
+      <div className="cookie-actions">
+        <button className="btn" type="button" onClick={() => save("necessary")}>Solo necesarias</button>
+        <button className="btn" type="button" onClick={() => save("analytics")}>Aceptar analítica</button>
+      </div>
+      <Link href={COOKIES_PATH + "#preferencias"}>Ver y cambiar preferencias</Link>
     </aside>
+  );
+}
+
+export function CookiePreferences() {
+  const choice = useChoice();
+  const [message, setMessage] = useState("");
+  function choose(value: Choice) {
+    save(value);
+    setMessage("Guardamos tu elección para este navegador.");
+  }
+  return (
+    <section id="preferencias">
+      <h2>Tus preferencias</h2>
+      <p>Analítica de visitas: <strong>{choice === "analytics" ? "aceptada" : choice === "necessary" ? "rechazada" : "pendiente de tu elección"}</strong>. Publicidad: <strong>desactivada</strong>.</p>
+      <div className="cookie-actions">
+        <button className="btn" type="button" aria-pressed={choice === "necessary"} onClick={() => choose("necessary")}>Solo necesarias</button>
+        <button className="btn" type="button" aria-pressed={choice === "analytics"} onClick={() => choose("analytics")}>Aceptar analítica</button>
+      </div>
+      <span role="status">{message}</span>
+    </section>
   );
 }

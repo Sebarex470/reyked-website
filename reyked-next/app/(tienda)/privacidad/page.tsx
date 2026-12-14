@@ -41,7 +41,7 @@ export default function PrivacidadPage() {
       </section>
       <section>
         <h2>Cookies y almacenamiento del navegador</h2>
-        <p>Consulta qué se guarda en tu navegador y cómo borrarlo en la <Link href={COOKIES_PATH}>Política de cookies</Link>.</p>
+        <p>Puedes autorizar la medición de visitas con herramientas de Google y retirar ese permiso en cualquier momento. Si incorporamos publicidad personalizada, te pediremos una autorización aparte. Puedes revisar o cambiar tu elección en <Link href={COOKIES_PATH + "#preferencias"}>Cookies y preferencias</Link>.</p>
       </section>
     </LegalPage>
   );

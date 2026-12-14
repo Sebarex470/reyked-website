@@ -341,11 +341,15 @@ form.box{background:var(--surface);border:1px solid var(--line);border-top:12px 
 .checkout-legal input{width:18px;height:18px;flex:none;margin:2px 0 0;accent-color:var(--brand)}
 .cookie-notice{
   position:fixed;z-index:41;inset-inline-start:max(16px,env(safe-area-inset-left,0px));
-  bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 104px));
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(435px,calc(100vw - 32px));max-height:65dvh;overflow:auto;
   padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--signal);
   box-shadow:0 6px 20px #0002;font-size:14px;line-height:1.4;
 }
 .cookie-notice p{margin:4px 0 10px}
+.cookie-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.cookie-actions .btn{flex:1 1 auto;justify-content:center}
+.cookie-actions .btn[aria-pressed="true"]{box-shadow:inset 0 0 0 2px currentColor}
+#preferencias{scroll-margin-top:110px}
 .cookie-notice .btn{min-height:38px;padding:6px 12px}
 @media print{
   body:has(.legal-page) #view ~ *,body:has(.legal-page) .top,body:has(.legal-page) header{display:none}
