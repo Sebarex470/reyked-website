@@ -1,6 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
-import { IVA, aplicarPrecio, comprable, productoPorId } from "@/data/productos";
+import { aplicarPrecio, comprable, productoPorId } from "@/data/productos";
+import { desglosarProductos } from "@/lib/iva";
 import { LEGAL_VERSION } from "@/lib/legal";
 import type { Ajustes, Pedido } from "@/lib/tipos";
 import { preciosGuardados } from "./precios";
@@ -47,8 +48,7 @@ export async function armarPedido(body: unknown): Promise<Pedido | string> {
   const dir = entrega === "envio" ? str(b.dir, 200) : "";
   if (entrega === "envio" && !dir) return "Escribe la dirección de despacho.";
 
-  const sub = items.reduce((s, i) => s + i.p * i.q, 0);
-  const iva = Math.round(sub * IVA);
+  const { sub, iva, total } = desglosarProductos(items);
   const fecha = new Date().toISOString();
   return {
     id: "RK-" + crypto.randomBytes(5).toString("hex").toUpperCase(),
@@ -57,7 +57,7 @@ export async function armarPedido(body: unknown): Promise<Pedido | string> {
     pago: "Pendiente",
     medioPago: "",
     pagadoEn: "",
-    items, sub, iva, total: sub + iva, entrega, dir, cliente,
+    items, sub, iva, total, entrega, dir, cliente,
     consentimiento: { version: LEGAL_VERSION, fecha },
     documento: { tipo: cliente.rut ? "factura" : "boleta", estado: "Por emitir", numero: "", fecha: "", url: "" },
     nota: "",

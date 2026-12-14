@@ -82,7 +82,7 @@ export function ShopView({ cat }: { cat: CategoriaKey | "all" }) {
           ))}
         </div>
       )}
-      <div className="note">Precios netos en CLP; el IVA (19 %) se suma al total. El stock se confirma al recibir tu pedido.</div>
+      <div className="note">Precios en pesos chilenos con IVA incluido. El stock se confirma al recibir tu pedido.</div>
       <div className="toolbar">
         <div className="count-line" id="shopCount">{count}</div>
         <label className="sort">

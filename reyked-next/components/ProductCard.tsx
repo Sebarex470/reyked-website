@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { catName, estadoProducto, type Producto } from "@/data/productos";
-import { clp } from "@/lib/format";
+import { clp, conIva } from "@/lib/format";
 import { ProductImage } from "./ProductImage";
 import { useBuyActions } from "./AddButton";
 
@@ -31,8 +31,8 @@ export function ProductCard({ p, sizes = "(max-width:520px) 45vw, (max-width:980
         <StockLabel p={p} />
         {p.p > 0 && (
           <div className="price">
-            {clp(p.p)}
-            <small>+ IVA</small>
+            {clp(conIva(p.p))}
+            <small>IVA incluido</small>
           </div>
         )}
         <div className="actions">

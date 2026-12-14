@@ -73,8 +73,8 @@ export default async function Producto({ params }: Props) {
           <StockLabel p={p} />
           {p.p > 0 ? (
             <>
-              <div className="price">{clp(p.p)}<small>+ IVA</small></div>
-              <div className="fine">Total con IVA: {clp(conIva(p.p))} por unidad.</div>
+              <div className="price">{clp(conIva(p.p))}<small>IVA incluido</small></div>
+              <div className="fine">Por unidad · Neto {clp(p.p)} · IVA 19% {clp(conIva(p.p) - p.p)}</div>
             </>
           ) : (
             <div className="fine" style={{ margin: "10px 0" }}>Escríbenos y te cotizamos este producto.</div>

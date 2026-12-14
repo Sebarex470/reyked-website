@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { WHATSAPP_URL } from "@/lib/site";
 import { clp } from "@/lib/format";
+import { desglosarProductos } from "@/lib/iva";
 import { KEY_COMPROBANTE, type Comprobante } from "@/lib/pedido-local";
 import { Crumbs } from "./Crumbs";
 
@@ -21,6 +22,7 @@ export function DoneView() {
   }, [router]);
 
   if (!o) return null;
+  const { lineas } = desglosarProductos(o.items);
   const msg =
     `Hola Reyked, quiero confirmar este pedido (${o.id}):\n` +
     o.items.map((i) => `- ${i.q} x ${i.n}`).join("\n") +
@@ -38,9 +40,10 @@ export function DoneView() {
         Para que Reyked lo confirme, envíalo por WhatsApp con el botón de abajo.
       </div>
       <div className="panel" style={{ marginTop: 14 }}>
-        {o.items.map((i) => (
+        {lineas.map((i) => (
           <div className="tot" key={i.n} style={{ paddingBlock: 10, borderBottom: "1px solid var(--line)" }}>
-            <span>{i.q} × {i.n}</span><span>{clp(i.q * i.p)}</span>
+            <div>{i.q} × {i.n}<div className="fine">Neto {clp(i.neto)} · IVA 19% {clp(i.iva)}</div></div>
+            <span>{clp(i.total)}</span>
           </div>
         ))}
         <div className="tot big" style={{ borderTop: 0, paddingBlock: 12 }}><span>Total con IVA</span><span>{clp(o.total)}</span></div>

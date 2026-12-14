@@ -2,24 +2,23 @@
 
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-import { clp } from "@/lib/format";
+import { clp, conIva } from "@/lib/format";
 import { Crumbs } from "./Crumbs";
 import { ProductImage } from "./ProductImage";
 
 /** Líneas del pedido (editables en el carrito, solo lectura en el checkout). */
 export function CartLines({ editable }: { editable: boolean }) {
-  const { cart, setQty, productoPorId } = useCart();
+  const { totals: { lineas }, setQty } = useCart();
   return (
     <>
-      {Object.keys(cart).map((k) => {
-        const p = productoPorId[k];
-        const q = cart[k];
+      {lineas.map(({ producto: p, q, neto, iva, total }) => {
+        const k = p.id;
         return (
           <div className="line" key={k}>
             <div className="g" aria-hidden="true"><ProductImage p={p} sizes="60px" /></div>
             <div>
               <div className="nm"><Link href={`/producto/${k}`}>{p.n}</Link></div>
-              <div className="fine mono">{clp(p.p)} c/u</div>
+              <div className="fine mono">{clp(conIva(p.p))} c/u con IVA</div>
               <div className="meta">
                 {editable ? (
                   <>
@@ -33,8 +32,9 @@ export function CartLines({ editable }: { editable: boolean }) {
                 ) : (
                   <span className="fine mono">Cant. {q}</span>
                 )}
-                <span className="lt">{clp(p.p * q)}</span>
+                <span className="lt">{clp(total)} con IVA</span>
               </div>
+              <div className="fine">Neto {clp(neto)} · IVA 19% {clp(iva)}</div>
             </div>
           </div>
         );
@@ -49,7 +49,7 @@ export function TotBlock() {
     <>
       <div className="tot"><span>Subtotal neto</span><span>{clp(t.sub)}</span></div>
       <div className="tot"><span>IVA 19%</span><span>{clp(t.iva)}</span></div>
-      <div className="tot big"><span>Total</span><span>{clp(t.total)}</span></div>
+      <div className="tot big"><span>Total con IVA</span><span>{clp(t.total)}</span></div>
     </>
   );
 }
@@ -78,7 +78,7 @@ export function CartView() {
         <aside className="sum">
           <h2>Resumen</h2>
           <TotBlock />
-          <div className="fine">Precios netos; el IVA se suma al total. Envío por pagar.</div>
+          <div className="fine">Envío por pagar.</div>
           <Link className="btn signal" href="/checkout">Solicitar pedido</Link>
           <Link className="btn" href="/tienda">Seguir comprando</Link>
         </aside>

@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { IVA, P, aplicarPrecio, comprable, type Producto } from "@/data/productos";
+import { P, aplicarPrecio, comprable, type Producto } from "@/data/productos";
+import { desglosarProductos } from "@/lib/iva";
 
 const KEY = "reyked-cart";
 
@@ -19,7 +20,7 @@ interface CartCtx {
   productoPorId: Record<string, Producto>;
   /** true cuando el carrito ya se leyó de localStorage (evita redirigir por un carrito "vacío" transitorio). */
   ready: boolean;
-  totals: { sub: number; iva: number; total: number; n: number };
+  totals: ReturnType<typeof desglosarProductos<{ producto: Producto; p: number; q: number }>> & { n: number };
   add: (id: string, n?: number) => void;
   setQty: (id: string, q: number) => void;
   clear: () => void;
@@ -103,14 +104,11 @@ export function CartProvider({ children, precios }: { children: React.ReactNode;
   const bump = useCallback(() => setBumpKey((k) => k + 1), []);
 
   const totals = useMemo(() => {
-    let sub = 0;
-    let n = 0;
-    for (const k of Object.keys(cart)) {
-      sub += productoPorId[k].p * cart[k];
-      n += cart[k];
-    }
-    const iva = Math.round(sub * IVA);
-    return { sub, iva, total: sub + iva, n };
+    const items = Object.entries(cart).map(([id, q]) => {
+      const producto = productoPorId[id];
+      return { producto, p: producto.p, q };
+    });
+    return { ...desglosarProductos(items), n: items.reduce((n, item) => n + item.q, 0) };
   }, [cart, productoPorId]);
 
   const value = useMemo(

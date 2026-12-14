@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { preciosPublicos } from "@/lib/server/precios";
 import { CATS_ACTIVAS, P, aplicarPrecio, seleccionarDestacados } from "@/data/productos";
-import { clp } from "@/lib/format";
+import { clp, conIva } from "@/lib/format";
 import { Glyph } from "@/components/Glyph";
 import { ProductImage } from "@/components/ProductImage";
 import { AddButton } from "@/components/AddButton";
@@ -61,7 +61,7 @@ export default async function Inicio() {
                 <div className="g" aria-hidden="true"><ProductImage p={p} sizes="44px" /></div>
                 <div>
                   <Link className="n" href={`/producto/${p.id}`}>{p.n}</Link>
-                  <div className="p">{clp(p.p)} + IVA</div>
+                  <div className="p">{clp(conIva(p.p))} · IVA incluido</div>
                 </div>
                 <AddButton id={p.id} className="mini" />
               </div>
