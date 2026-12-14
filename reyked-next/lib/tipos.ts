@@ -27,6 +27,7 @@ export interface Documento {
   fecha: string;
   /** enlace al PDF en el proveedor de facturación (http/https) */
   url: string;
+  dtemite?: { uuid: string; confirmado: boolean };
 }
 
 export interface Pedido {
@@ -66,6 +67,7 @@ export interface Ajustes {
 }
 
 export interface DatosAdmin {
+  dtemiteDisponible: boolean;
   pedidos: Pedido[];
   gastos: Gasto[];
   ajustes: Ajustes;
