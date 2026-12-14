@@ -340,17 +340,21 @@ form.box{background:var(--surface);border:1px solid var(--line);border-top:12px 
 .checkout-legal>div{display:flex;align-items:flex-start;gap:8px}
 .checkout-legal input{width:18px;height:18px;flex:none;margin:2px 0 0;accent-color:var(--brand)}
 .cookie-notice{
-  position:fixed;z-index:41;inset-inline-start:max(16px,env(safe-area-inset-left,0px));
-  bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(435px,calc(100vw - 32px));max-height:65dvh;overflow:auto;
-  padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--signal);
-  box-shadow:0 6px 20px #0002;font-size:14px;line-height:1.4;
+  position:fixed;inset:0;margin:auto;width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 32px);
+  overflow:auto;padding:clamp(20px,4vw,32px);background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-top:4px solid var(--signal);border-radius:6px;
+  box-shadow:0 18px 70px #0004;font-size:16px;line-height:1.5;
 }
-.cookie-notice p{margin:4px 0 10px}
+.cookie-notice::backdrop{background:rgb(12 19 24 / 58%)}
+html:has(.cookie-notice[open]){overflow:hidden}
+.cookie-notice h2{font-size:clamp(26px,5vw,32px)}
+.cookie-notice p{margin:12px 0 18px}
+.cookie-notice a{font-size:14px}
 .cookie-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .cookie-actions .btn{flex:1 1 auto;justify-content:center}
 .cookie-actions .btn[aria-pressed="true"]{box-shadow:inset 0 0 0 2px currentColor}
 #preferencias{scroll-margin-top:110px}
-.cookie-notice .btn{min-height:38px;padding:6px 12px}
+.cookie-notice .btn{min-height:44px;padding:8px 12px}
 @media print{
   body:has(.legal-page) #view ~ *,body:has(.legal-page) .top,body:has(.legal-page) header{display:none}
   .legal-page{max-width:none;color:#000;background:#fff}

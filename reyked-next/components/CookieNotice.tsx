@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { COOKIES_NOTICE_KEY, COOKIES_PATH } from "@/lib/legal";
 
 type Choice = "analytics" | "necessary";
@@ -69,6 +69,16 @@ function clearAnalyticsCookies() {
 export function CookieNotice() {
   const choice = useChoice();
   const pathname = usePathname();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || read()) return;
+    if (pathname === COOKIES_PATH && window.location.hash === "#preferencias") return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [choice, pathname]);
+
   useEffect(() => {
     // Read the browser value here too, since the server snapshot is undecided.
     const accepted = read() === "analytics";
@@ -94,17 +104,25 @@ export function CookieNotice() {
     document.head.appendChild(tag);
   }, [choice, pathname]);
 
-  if (choice || pathname === COOKIES_PATH) return null;
+  if (choice) return null;
   return (
-    <aside className="cookie-notice" aria-label="Preferencias de cookies">
-      <strong>¿Nos ayudas a mejorar la tienda?</strong>
-      <p>El carrito usa almacenamiento necesario. Si aceptas la analítica, podremos medir qué páginas y productos reciben más visitas. Puedes comprar con cualquiera de las dos opciones.</p>
+    <dialog
+      ref={dialogRef}
+      className="cookie-notice"
+      aria-labelledby="cookie-title"
+      aria-describedby="cookie-description"
+      onCancel={(event) => { event.preventDefault(); save("necessary"); }}
+    >
+      <h2 id="cookie-title" tabIndex={-1} autoFocus>¿Aceptas las cookies de analítica?</h2>
+      <p id="cookie-description">Las cookies necesarias permiten usar el carrito. Si aceptas la analítica, podremos saber qué productos se visitan más. Tú eliges.</p>
       <div className="cookie-actions">
         <button className="btn" type="button" onClick={() => save("necessary")}>Solo necesarias</button>
         <button className="btn" type="button" onClick={() => save("analytics")}>Aceptar analítica</button>
       </div>
-      <Link href={COOKIES_PATH + "#preferencias"}>Ver y cambiar preferencias</Link>
-    </aside>
+      <Link href={COOKIES_PATH + "#preferencias"} onNavigate={() => dialogRef.current?.close()}>
+        Ver política de cookies y preferencias
+      </Link>
+    </dialog>
   );
 }
 
