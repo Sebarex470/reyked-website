@@ -9,6 +9,7 @@ import { Dinero } from "./Dinero";
 import { Facturas } from "./Facturas";
 import { Clientes } from "./Clientes";
 import { Productos } from "./Productos";
+import { AccesoCami } from "./AccesoCami";
 import { Operacion } from "./Operacion";
 
 const TABS = [
@@ -19,6 +20,7 @@ const TABS = [
   ["facturas", "Facturas"],
   ["clientes", "Clientes"],
   ["productos", "Productos"],
+  ["acceso", "Acceso de Cami"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
@@ -63,11 +65,11 @@ export function AdminApp() {
         <div className="logo">REY<b>KED</b><small>Administración</small></div>
         <div className="btnrow">
           <a className="btn" href="/">Ver tienda</a>
-          <button className="btn" onClick={async () => { await api("logout", "POST").catch(() => {}); setDatos(null); setEstado("fuera"); }}>Cerrar sesión</button>
+          <button className="btn" onClick={async () => { await api("logout", "POST").catch(() => {}); setDatos(null); setTab("resumen"); setEstado("fuera"); }}>Cerrar sesión</button>
         </div>
       </header>
       <nav className="adm-tabs" aria-label="Secciones">
-        {TABS.map(([k, n]) => (
+        {TABS.filter(([id]) => id !== "acceso" || datos?.puedeGestionarAcceso).map(([k, n]) => (
           <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => setTab(k)}>{n}</button>
         ))}
       </nav>
@@ -79,6 +81,7 @@ export function AdminApp() {
       {tab === "facturas" && <Facturas {...props} />}
       {tab === "clientes" && <Clientes {...props} />}
       {tab === "productos" && <Productos {...props} />}
+      {tab === "acceso" && datos?.puedeGestionarAcceso && <AccesoCami />}
       <div className={"toast" + (aviso ? " on" : "")} role="status" aria-live="polite">{aviso}</div>
     </div>
   );

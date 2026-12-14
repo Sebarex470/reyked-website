@@ -18,26 +18,70 @@ const firmar = (exp: string, s: string) => crypto.createHmac("sha256", s).update
 
 export const adminConfigurado = () => !!(process.env.ADMIN_PASSWORD && secret());
 
-export function crearToken(): string {
+const cuentas = "cuentas-admin";
+const usuarioCami = "cami";
+const propietario = () => process.env.ADMIN_USER ?? "admin";
+
+type CuentaCami = { sal: string; hash: string; version: string };
+type Acceso = { rol: "propietario" } | { rol: "cami"; version: string };
+
+export function crearToken(acceso: Acceso): string {
   const exp = String(Date.now() + DURACION_MS);
-  return `${exp}.${firmar(exp, secret()!)}`;
+  const dato = acceso.rol === "propietario" ? exp : `${exp}.cami.${acceso.version}`;
+  return `${dato}.${firmar(dato, secret()!)}`;
 }
 
-export function sesionValida(req: NextRequest): boolean {
+export async function sesionActual(req: NextRequest): Promise<Acceso | null> {
   const s = secret();
   const raw = req.cookies.get(COOKIE)?.value;
-  if (!s || !raw) return false;
-  const [exp, sig] = raw.split(".");
-  if (!exp || !sig || !(Number(exp) > Date.now())) return false;
-  const esperado = firmar(exp, s);
-  return sig.length === esperado.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(esperado));
+  if (!s || !raw) return null;
+  const partes = raw.split(".");
+  const sig = partes.pop()!;
+  const [exp, rol, version] = partes;
+  if (!exp || !/^\d+$/.test(exp) || !(Number(exp) > Date.now())) return null;
+  const esperado = firmar(partes.join("."), s);
+  if (!/^[A-Za-z0-9_-]{43}$/.test(sig) || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(esperado))) return null;
+  if (partes.length === 1) return { rol: "propietario" };
+  if (partes.length !== 3 || rol !== usuarioCami) return null;
+  const cuenta = await getStore().get<CuentaCami>(cuentas, usuarioCami);
+  return cuenta?.version === version && version ? { rol: "cami", version } : null;
 }
 
-export const credencialesOk = (user: unknown, pass: unknown) => {
-  const u = crypto.timingSafeEqual(digest(String(user ?? "")), digest(process.env.ADMIN_USER ?? "admin"));
-  const p = crypto.timingSafeEqual(digest(String(pass ?? "")), digest(process.env.ADMIN_PASSWORD ?? "\0"));
-  return u && p;
-};
+function hashCami(pass: string, sal: string): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(pass, sal, 32, (error, hash) => error ? reject(error) : resolve(hash));
+  });
+}
+
+export async function credencialesOk(user: unknown, pass: unknown): Promise<Acceso | null> {
+  if (typeof user !== "string" || typeof pass !== "string" || user.length > 150 || pass.length > 1024) return null;
+  if (crypto.timingSafeEqual(digest(user), digest(propietario()))) {
+    return crypto.timingSafeEqual(digest(pass), digest(process.env.ADMIN_PASSWORD ?? "\0")) ? { rol: "propietario" } : null;
+  }
+  if (user !== usuarioCami) return null;
+  const cuenta = await getStore().get<CuentaCami>(cuentas, usuarioCami);
+  if (!cuenta) return null;
+  const hash = await hashCami(pass, cuenta.sal);
+  return crypto.timingSafeEqual(hash, Buffer.from(cuenta.hash, "hex"))
+    ? { rol: "cami", version: cuenta.version } : null;
+}
+
+export const camiExiste = async () => Boolean(await getStore().get<CuentaCami>(cuentas, usuarioCami));
+
+export async function habilitarCami(password: unknown, reemplazar: boolean) {
+  if (propietario() === usuarioCami) return "El usuario cami ya corresponde a la cuenta principal.";
+  if (typeof password !== "string" || !/^[A-Za-z0-9_-]{32}$/.test(password)) return "Genera una contraseña nueva en el panel.";
+  const sal = crypto.randomBytes(16).toString("hex");
+  const cuenta: CuentaCami = { sal, hash: (await hashCami(password, sal)).toString("hex"), version: crypto.randomUUID() };
+  const st = getStore();
+  if (reemplazar) {
+    if (!(await camiExiste())) return "La cuenta de Cami todavía no existe.";
+    await st.put(cuentas, usuarioCami, cuenta);
+  } else if (!(await st.putIfAbsent(cuentas, usuarioCami, cuenta))) {
+    return "Cami ya tiene un acceso. Usa la opción de renovar si necesita otro.";
+  }
+  return null;
+}
 
 export const ipDe = (req: NextRequest) => (req.headers.get("x-forwarded-for") ?? "local").split(",")[0].trim().slice(0, 64);
 
@@ -55,17 +99,19 @@ export async function registrarFallo(ip: string) {
 export const limpiarFallos = (ip: string) => getStore().del("intentos", ip);
 
 type Handler<C> = (req: NextRequest, ctx: C) => Promise<Response>;
+type HandlerAutenticado<C> = (req: NextRequest, ctx: C, acceso: Acceso) => Promise<Response>;
 
 /** Protege un endpoint del panel: sesión válida y, en cambios, cabecera anti-CSRF. */
-export function admin<C = unknown>(fn: Handler<C>): Handler<C> {
+export function admin<C = unknown>(fn: HandlerAutenticado<C>): Handler<C> {
   return async (req, ctx) => {
     if (!adminConfigurado()) return NextResponse.json({ error: "Administración no configurada." }, { status: 503 });
-    if (!sesionValida(req)) return NextResponse.json({ error: "No autenticado." }, { status: 401 });
-    if (req.method !== "GET" && req.headers.get("x-requested-with") !== "reyked") {
-      return NextResponse.json({ error: "Solicitud no permitida." }, { status: 403 });
-    }
     try {
-      return await fn(req, ctx);
+      const acceso = await sesionActual(req);
+      if (!acceso) return NextResponse.json({ error: "No autenticado." }, { status: 401 });
+      if (req.method !== "GET" && req.headers.get("x-requested-with") !== "reyked") {
+        return NextResponse.json({ error: "Solicitud no permitida." }, { status: 403 });
+      }
+      return await fn(req, ctx, acceso);
     } catch (e) {
       if (e instanceof StoreNoConfigurado) return NextResponse.json({ error: e.message }, { status: 503 });
       console.error(e);

@@ -68,6 +68,7 @@ export interface Ajustes {
 
 export interface DatosAdmin {
   dtemiteDisponible: boolean;
+  puedeGestionarAcceso: boolean;
   pedidos: Pedido[];
   gastos: Gasto[];
   ajustes: Ajustes;
