@@ -3,6 +3,7 @@ import { CartProvider } from "@/context/CartContext";
 import { TopBar } from "@/components/TopBar";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { CookieNotice } from "@/components/CookieNotice";
 import { Toast } from "@/components/Toast";
 import { Reveal } from "@/components/Reveal";
 import { WHATSAPP_URL } from "@/lib/site";
@@ -20,6 +21,7 @@ export default async function TiendaLayout({ children }: { children: React.React
       </Suspense>
       <main id="view" tabIndex={-1}>{children}</main>
       <Footer />
+      <CookieNotice />
       <a className="wa" target="_blank" rel="noopener" href={WHATSAPP_URL} aria-label="Escribir a Reyked por WhatsApp">
         <svg className="i" viewBox="0 0 24 24" style={{ width: 26, height: 26 }}>
           <path d="M4 20l1.3-4A8 8 0 1 1 8.2 19z" />

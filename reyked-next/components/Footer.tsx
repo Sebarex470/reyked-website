@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CATS_ACTIVAS } from "@/data/productos";
+import { COOKIES_PATH, PRIVACY_PATH, TERMS_PATH } from "@/lib/legal";
 import { CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL, STORE_ADDRESS, STORE_HOURS, STORE_NAME, STORE_TAGLINE, WHATSAPP_NUMBER, WHATSAPP_URL } from "@/lib/site";
 
 export function Footer() {
@@ -31,6 +32,9 @@ export function Footer() {
               <li><Link href="/envios">Envíos y retiro</Link></li>
               <li><Link href="/cambios">Cambios y devoluciones</Link></li>
               <li><Link href="/contacto">Contacto</Link></li>
+              <li><Link href={TERMS_PATH}>Términos y condiciones</Link></li>
+              <li><Link href={PRIVACY_PATH}>Política de privacidad</Link></li>
+              <li><Link href={COOKIES_PATH}>Política de cookies</Link></li>
             </ul>
           </nav>
           <div className="foot-contact">

@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { estadoProducto } from "@/data/productos";
 import { useCart } from "@/context/CartContext";
 import { WHATSAPP_URL } from "@/lib/site";
+import { PRIVACY_PATH } from "@/lib/legal";
 
 const mensajeProducto = (n: string, e: ReturnType<typeof estadoProducto>) =>
   e === "agotado" ? `Hola Reyked, ¿cuándo tendrán disponible ${n}? Me interesa comprar ___ unidades.`
@@ -40,6 +42,7 @@ export function ContactForm() {
         <textarea id="cMsg" name="msg" rows={4} placeholder="Cuéntanos qué necesitas y en qué cantidad"
           defaultValue={prod ? mensajeProducto(prod.n, estadoProducto(prod)) : ""} />
       </label>
+      <p className="fine">Al continuar a WhatsApp puedes revisar el mensaje con los datos que ingresaste. <Link href={PRIVACY_PATH}>Política de privacidad</Link></p>
       <button className="btn primary" type="submit">Preparar consulta</button>
       <div className="fine" aria-live="polite">{out}</div>
     </form>

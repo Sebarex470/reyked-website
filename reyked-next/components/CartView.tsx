@@ -79,7 +79,7 @@ export function CartView() {
           <h2>Resumen</h2>
           <TotBlock />
           <div className="fine">Precios netos; el IVA se suma al total. Envío por pagar.</div>
-          <Link className="btn signal" href="/checkout">Finalizar compra</Link>
+          <Link className="btn signal" href="/checkout">Solicitar pedido</Link>
           <Link className="btn" href="/tienda">Seguir comprando</Link>
         </aside>
       </div>

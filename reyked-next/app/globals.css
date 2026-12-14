@@ -330,6 +330,28 @@ form.box{background:var(--surface);border:1px solid var(--line);border-top:12px 
 
 .wa{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;width:54px;height:54px;border-radius:50%;background:var(--signal);color:var(--signal-ink);border:2px solid var(--ink);display:grid;place-items:center;box-shadow:0 4px 0 var(--ink);transition:transform .15s}
 .wa:hover{transform:translateY(-3px) rotate(-6deg)}
+.legal-page{max-width:780px;line-height:1.6;overflow-wrap:anywhere}
+.legal-page section{padding-block:16px;border-bottom:1px solid var(--line)}
+.legal-page section h2{font-size:28px;margin:0 0 8px}
+.legal-page section p{margin:0 0 10px}
+.legal-page li+li{margin-top:8px}
+.legal-identity dd{font-weight:500}
+.checkout-legal{display:grid;gap:10px;font-size:14px}
+.checkout-legal>div{display:flex;align-items:flex-start;gap:8px}
+.checkout-legal input{width:18px;height:18px;flex:none;margin:2px 0 0;accent-color:var(--brand)}
+.cookie-notice{
+  position:fixed;z-index:41;inset-inline-start:max(16px,env(safe-area-inset-left,0px));
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 104px));
+  padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--signal);
+  box-shadow:0 6px 20px #0002;font-size:14px;line-height:1.4;
+}
+.cookie-notice p{margin:4px 0 10px}
+.cookie-notice .btn{min-height:38px;padding:6px 12px}
+@media print{
+  body:has(.legal-page) #view ~ *,body:has(.legal-page) .top,body:has(.legal-page) header{display:none}
+  .legal-page{max-width:none;color:#000;background:#fff}
+  .legal-page a{color:inherit}
+}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:3px;z-index:90;opacity:0;transition:.2s;pointer-events:none;font-weight:600;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast a{color:var(--signal);white-space:nowrap}

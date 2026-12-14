@@ -43,6 +43,7 @@ export interface Pedido {
   entrega: "retiro" | "envio";
   dir: string;
   cliente: { nombre: string; tel: string; mail: string; rut: string };
+  consentimiento?: { version: string; fecha: string };
   documento: Documento;
   nota: string;
 }

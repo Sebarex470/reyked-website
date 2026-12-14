@@ -1,6 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import { IVA, aplicarPrecio, comprable, productoPorId } from "@/data/productos";
+import { LEGAL_VERSION } from "@/lib/legal";
 import type { Ajustes, Pedido } from "@/lib/tipos";
 import { preciosGuardados } from "./precios";
 import { getStore } from "./store";
@@ -19,6 +20,11 @@ export async function ajustes(): Promise<Ajustes> {
 /** Valida el pedido del checkout y lo arma con precios y totales calculados en el servidor. */
 export async function armarPedido(body: unknown): Promise<Pedido | string> {
   const b = (body ?? {}) as Record<string, unknown>;
+  const consentimiento = b.consentimiento as Record<string, unknown> | null | undefined;
+  if (consentimiento?.version !== LEGAL_VERSION) return "Actualiza la página y revisa las políticas antes de continuar.";
+  if (consentimiento.terminosAceptados !== true || consentimiento.privacidadAutorizada !== true) {
+    return "Acepta los términos y autoriza el uso de tus datos para preparar la solicitud.";
+  }
   if (!Array.isArray(b.items) || !b.items.length || b.items.length > 50) return "Tu carrito está vacío.";
   const [costos, precios] = await Promise.all([costosGuardados(), preciosGuardados()]);
   const items: Pedido["items"] = [];
@@ -43,14 +49,16 @@ export async function armarPedido(body: unknown): Promise<Pedido | string> {
 
   const sub = items.reduce((s, i) => s + i.p * i.q, 0);
   const iva = Math.round(sub * IVA);
+  const fecha = new Date().toISOString();
   return {
     id: "RK-" + crypto.randomBytes(5).toString("hex").toUpperCase(),
-    fecha: new Date().toISOString(),
+    fecha,
     estado: "Pendiente",
     pago: "Pendiente",
     medioPago: "",
     pagadoEn: "",
     items, sub, iva, total: sub + iva, entrega, dir, cliente,
+    consentimiento: { version: LEGAL_VERSION, fecha },
     documento: { tipo: cliente.rut ? "factura" : "boleta", estado: "Por emitir", numero: "", fecha: "", url: "" },
     nota: "",
   };
