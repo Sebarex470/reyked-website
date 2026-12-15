@@ -69,6 +69,10 @@ export const seleccionarDestacados = (productos: Producto[]) =>
 export const aplicarPrecio = (p: Producto, precios: Record<string, number>) =>
   Object.hasOwn(precios, p.id) ? { ...p, p: precios[p.id] } : p;
 
+export function aplicarInventario(p: Producto, stock: Record<string, number>) {
+  return Object.hasOwn(stock, p.id) ? { ...p, stock: stock[p.id] } : p;
+}
+
 
 const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 

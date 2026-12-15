@@ -1,9 +1,10 @@
 import "server-only";
 import crypto from "node:crypto";
-import { aplicarPrecio, comprable, productoPorId } from "@/data/productos";
+import { aplicarInventario, aplicarPrecio, comprable, productoPorId } from "@/data/productos";
 import { desglosarProductos } from "@/lib/iva";
 import { LEGAL_VERSION } from "@/lib/legal";
 import type { Ajustes, Pedido } from "@/lib/tipos";
+import { inventarioPublico } from "./inventario";
 import { preciosGuardados } from "./precios";
 import { getStore } from "./store";
 
@@ -27,16 +28,19 @@ export async function armarPedido(body: unknown): Promise<Pedido | string> {
     return "Acepta los términos y autoriza el uso de tus datos para preparar la solicitud.";
   }
   if (!Array.isArray(b.items) || !b.items.length || b.items.length > 50) return "Tu carrito está vacío.";
-  const [costos, precios] = await Promise.all([costosGuardados(), preciosGuardados()]);
+  const [costos, precios, stock] = await Promise.all([costosGuardados(), preciosGuardados(), inventarioPublico()]);
+  const cantidades = new Map<string, number>();
   const items: Pedido["items"] = [];
   for (const raw of b.items as { id?: unknown; q?: unknown; precioNeto?: unknown }[]) {
     const original = typeof raw?.id === "string" && Object.hasOwn(productoPorId, raw.id) ? productoPorId[raw.id] : undefined;
-    const p = original ? aplicarPrecio(original, precios) : undefined;
+    const p = original ? aplicarInventario(aplicarPrecio(original, precios), stock) : undefined;
     const q = Number(raw?.q);
     if (!p || !comprable(p)) return "Uno de los productos ya no está disponible.";
     if (raw.precioNeto !== undefined && raw.precioNeto !== p.p) return `El precio de "${p.n}" cambió. Revisa el total antes de confirmar.`;
     if (!Number.isInteger(q) || q < 1 || q > 999) return "Cantidad inválida.";
-    if (q > p.stock) return `Solo quedan ${p.stock} unidades de "${p.n}".`;
+    const cantidad = (cantidades.get(p.id) ?? 0) + q;
+    cantidades.set(p.id, cantidad);
+    if (cantidad > p.stock) return `Solo quedan ${p.stock} unidades de "${p.n}".`;
     items.push({ id: p.id, n: p.n, q, p: p.p, costo: costos[p.id] ?? 0 });
   }
   const c = (b.cliente ?? {}) as Record<string, unknown>;

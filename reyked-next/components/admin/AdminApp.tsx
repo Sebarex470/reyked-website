@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { PanelCami } from "./PanelCami";
+import type { GestionCami } from "@/lib/gestion-cami";
+import { Inventario, PanelCami } from "./PanelCami";
 import { useCallback, useEffect, useState } from "react";
 import type { DatosAdmin } from "@/lib/tipos";
 import { api, NoAutenticado } from "./api";
@@ -22,6 +23,7 @@ const TABS = [
   ["facturas", "Facturas"],
   ["clientes", "Clientes"],
   ["productos", "Productos"],
+  ["inventario", "Inventario"],
   ["acceso", "Acceso de Cami"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -94,6 +96,7 @@ export function AdminApp({ espacioCami = false }: { espacioCami?: boolean }) {
       {tab === "facturas" && <Facturas {...props} />}
       {tab === "clientes" && <Clientes {...props} />}
       {tab === "productos" && <Productos {...props} />}
+      {tab === "inventario" && <InventarioPrincipal avisar={avisar} recargar={recargar} />}
       {tab === "acceso" && datos?.puedeGestionarAcceso && <AccesoCami />}
       <div className={"toast" + (aviso ? " on" : "")} role="status" aria-live="polite">{aviso}</div>
     </div>
@@ -129,4 +132,26 @@ function Login({ onOk, errorInicial, espacioCami }: { onOk: () => Promise<void>;
       </form>
     </div>
   );
+}
+
+function InventarioPrincipal({ avisar, recargar }: Pick<VistaProps, "avisar" | "recargar">) {
+  const [gestion, setGestion] = useState<GestionCami | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let vigente = true;
+    api<GestionCami>("cami").then(datos => { if (vigente) setGestion(datos); })
+      .catch(e => { if (vigente) setError(e.message); });
+    return () => { vigente = false; };
+  }, []);
+  async function guardar(datos: object) {
+    await api("cami", "POST", datos);
+    setGestion(await api<GestionCami>("cami"));
+    avisar("Movimiento guardado");
+    await recargar();
+  }
+  return <section>
+    <h2>Inventario</h2>
+    {error && <p className="err" role="alert">{error}</p>}
+    {gestion ? <Inventario gestion={gestion} guardar={guardar} principal /> : !error && <p>Cargando inventario…</p>}
+  </section>;
 }

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { P, aplicarPrecio, catName, estadoProducto, productoPorId } from "@/data/productos";
+import { P, aplicarInventario, aplicarPrecio, catName, estadoProducto, productoPorId } from "@/data/productos";
 import { clp, conIva } from "@/lib/format";
 import { SITE_URL, STORE_ADDRESS, STORE_NAME } from "@/lib/site";
+import { inventarioPublico } from "@/lib/server/inventario";
 import { preciosPublicos } from "@/lib/server/precios";
 import { Crumbs } from "@/components/Crumbs";
 import { ProductBuy } from "@/components/ProductBuy";
@@ -31,10 +32,10 @@ export default async function Producto({ params }: Props) {
   const { id } = await params;
   const original = productoPorId[id];
   if (!original) notFound();
-  const precios = await preciosPublicos();
-  const p = aplicarPrecio(original, precios);
+  const [precios, stock] = await Promise.all([preciosPublicos(), inventarioPublico()]);
+  const p = aplicarInventario(aplicarPrecio(original, precios), stock);
   const e = estadoProducto(p);
-  const rel = P.filter((x) => x.c === p.c && x.s === p.s && x.id !== p.id).concat(P.filter((x) => x.c === p.c && x.s !== p.s && x.id !== p.id)).map((x) => aplicarPrecio(x, precios)).filter((x) => x.p > 0 && x.stock > 0).slice(0, 4);
+  const rel = P.filter((x) => x.c === p.c && x.s === p.s && x.id !== p.id).concat(P.filter((x) => x.c === p.c && x.s !== p.s && x.id !== p.id)).map((x) => aplicarInventario(aplicarPrecio(x, precios), stock)).filter((x) => x.p > 0 && x.stock > 0).slice(0, 4);
 
   // Datos estructurados (SEO). Precio con IVA, que es lo que paga el cliente; sin oferta si el precio es a consultar.
   const jsonLd = {

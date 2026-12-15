@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { P, aplicarPrecio, comprable, type Producto } from "@/data/productos";
+import { P, aplicarInventario, aplicarPrecio, comprable, type Producto } from "@/data/productos";
 import { desglosarProductos } from "@/lib/iva";
 
 const KEY = "reyked-cart";
@@ -39,8 +39,8 @@ export function useCart() {
   return c;
 }
 
-export function CartProvider({ children, precios }: { children: React.ReactNode; precios: Record<string, number> }) {
-  const productos = useMemo(() => P.map(p => aplicarPrecio(p, precios)), [precios]);
+export function CartProvider({ children, precios, stock }: { children: React.ReactNode; precios: Record<string, number>; stock: Record<string, number> }) {
+  const productos = useMemo(() => P.map(p => aplicarInventario(aplicarPrecio(p, precios), stock)), [precios, stock]);
   const productoPorId = useMemo(() => Object.fromEntries(productos.map(p => [p.id, p])), [productos]);
   const [cart, setCart] = useState<Cart>({});
   const [loaded, setLoaded] = useState(false);

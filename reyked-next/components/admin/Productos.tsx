@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { P, aplicarPrecio, catName } from "@/data/productos";
+import { P, aplicarInventario, aplicarPrecio, catName } from "@/data/productos";
 import { conIva } from "@/lib/format";
 import { api, clp } from "./api";
 import type { VistaProps } from "./AdminApp";
@@ -33,7 +33,7 @@ export function Productos({ datos, recargar, avisar }: VistaProps) {
       setGuardandoPrecio(false);
     }
   }
-  const catalogo = P.map(p => aplicarPrecio(p, datos.precios));
+  const catalogo = P.map(p => aplicarInventario(aplicarPrecio(p, datos.precios), datos.stock));
   const lista = catalogo.filter((p) => (!q || norm(`${p.n} ${p.code}`).includes(norm(q))) && (!soloSinCosto || !(datos.costos[p.id] > 0)));
   const sinCosto = catalogo.filter((p) => p.p > 0 && !(datos.costos[p.id] > 0)).length;
   return (

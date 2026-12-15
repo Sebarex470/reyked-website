@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { productoPorId } from "@/data/productos";
 import { fechaChile, fechaValida } from "@/lib/operacion";
-import { fechaMasDias, saldoCuenta, saldoDocumento, seccionesGestion, stockActual, type GestionCami, type RegistroGestion, type SeccionGestion } from "@/lib/gestion-cami";
+import { fechaMasDias, saldoCuenta, saldoDocumento, seccionesGestion, type GestionCami, type RegistroGestion, type SeccionGestion } from "@/lib/gestion-cami";
+import { cantidadesInventario, sincronizarHoja } from "@/lib/server/inventario";
 import { admin } from "@/lib/server/auth";
 import { getStore, type Store } from "@/lib/server/store";
 import type { Pedido } from "@/lib/tipos";
@@ -84,8 +85,8 @@ export const POST = admin(async (req, _ctx, acceso) => {
         const referencia = texto(b.referencia);
         const producto = Object.hasOwn(productoPorId, sku) ? productoPorId[sku] : undefined;
         if (!producto || !["entrada", "salida", "devolucion", "conteo"].includes(tipo) || cantidad === null || (tipo !== "conteo" && !cantidad) || !referencia) return error("Completa el producto, la cantidad y el motivo.");
-        const movimientos = (await leer(st, "stock")).filter(m => m.sku === sku);
-        if (tipo === "salida" && cantidad > stockActual(producto.stock, movimientos)) return error("El inventario operativo quedaría negativo.");
+        const stock = cantidadesInventario(await leer(st, "stock"), await sincronizarHoja(st));
+        if (tipo === "salida" && cantidad > stock[sku]) return error("El inventario operativo quedaría negativo.");
         return guardar({ ...base, sku, tipo, cantidad, referencia });
       }
       case "comisiones": {

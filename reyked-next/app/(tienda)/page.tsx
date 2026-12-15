@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { inventarioPublico } from "@/lib/server/inventario";
 import { preciosPublicos } from "@/lib/server/precios";
-import { CATS_ACTIVAS, P, aplicarPrecio, seleccionarDestacados } from "@/data/productos";
+import { CATS_ACTIVAS, P, aplicarInventario, aplicarPrecio, seleccionarDestacados } from "@/data/productos";
 import { clp, conIva } from "@/lib/format";
 import { Glyph } from "@/components/Glyph";
 import { ProductImage } from "@/components/ProductImage";
@@ -10,8 +11,8 @@ import { HeroGrid } from "@/components/HeroGrid";
 import { Human } from "@/components/Human";
 
 export default async function Inicio() {
-  const precios = await preciosPublicos();
-  const productosDestacados = seleccionarDestacados(P.map(p => aplicarPrecio(p, precios)));
+  const [precios, stock] = await Promise.all([preciosPublicos(), inventarioPublico()]);
+  const productosDestacados = seleccionarDestacados(P.map(p => aplicarInventario(aplicarPrecio(p, precios), stock)));
   // "Lo más pedido": productos con foto y stock, empezando por los de mayor stock.
   const top = productosDestacados.slice(0, 3);
   const ribbon = "Seguridad industrial ◆ Aseo ◆ Seguridad vial ◆ Envíos a todo Chile ◆ Retiro en Concepción ◆ ";

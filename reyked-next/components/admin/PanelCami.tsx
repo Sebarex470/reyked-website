@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { P, aplicarPrecio } from "@/data/productos";
 import { calcularIva } from "@/lib/iva";
-import { estadoVencimiento, saldoCuenta, saldoDocumento, stockActual, type GestionCami, type SeccionGestion } from "@/lib/gestion-cami";
+import { estadoVencimiento, saldoCuenta, saldoDocumento, type GestionCami, type SeccionGestion } from "@/lib/gestion-cami";
 import { api, clp, hoyChile } from "./api";
 import type { VistaProps } from "./AdminApp";
 import { Productos } from "./Productos";
@@ -146,13 +146,55 @@ function Margen({ datos, gestion }: { datos: VistaProps["datos"]; gestion: Gesti
 
 type GestionProps = { gestion: GestionCami; guardar: (datos: object) => Promise<void> };
 
-function Inventario({ gestion, guardar }: GestionProps) {
+type EstadoInventario = {
+  stock: Record<string, number>;
+  hoja: { url: string; ultimaSync?: string; error?: string } | null;
+};
+
+export function Inventario({ gestion, guardar, principal = false }: GestionProps & { principal?: boolean }) {
+  const [datos, setDatos] = useState<EstadoInventario | null>(null);
+  const [mensaje, setMensaje] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const cargar = () => api<EstadoInventario>("inventario").then(setDatos);
+  useEffect(() => {
+    let activo = true;
+    api<EstadoInventario>("inventario").then(d => { if (activo) setDatos(d); })
+      .catch(e => { if (activo) setMensaje(e.message); });
+    return () => { activo = false; };
+  }, [gestion.stock]);
+
+  async function actualizar(e?: FormEvent<HTMLFormElement>) {
+    e?.preventDefault();
+    setOcupado(true);
+    setMensaje("");
+    try {
+      if (e) await api("inventario", "PUT", { url: new FormData(e.currentTarget).get("hojaUrl") });
+      await cargar();
+      setMensaje(e ? "Planilla vinculada." : "Inventario actualizado.");
+    } catch (err) {
+      setMensaje(err instanceof Error ? err.message : "No se pudo actualizar.");
+    } finally {
+      setOcupado(false);
+    }
+  }
   const [buscar, setBuscar] = useState("");
   const [minimo, setMinimo] = useState(5);
   const productos = P.filter(p => (p.n + " " + p.code).toLowerCase().includes(buscar.toLowerCase()));
   const nombre = (id: string) => P.find(p => p.id === id)?.n ?? id;
   return <>
-    <p className="fine">El saldo operativo parte del catálogo y cambia con los movimientos de esta pantalla. Registra aquí cada movimiento físico.</p>
+    <p className="fine">Los conteos y movimientos de esta pantalla actualizan la tienda. Un conteo reemplaza el stock de ese producto.</p>
+    <div className="panel pad">
+      <h3>Google Sheets</h3>
+      {datos?.hoja && <p><a href={datos.hoja.url} target="_blank" rel="noreferrer">Abrir planilla de inventario</a></p>}
+      {datos?.hoja?.ultimaSync && <p className="fine">Última lectura: {new Date(datos.hoja.ultimaSync).toLocaleString("es-CL", { timeZone: "America/Santiago" })}</p>}
+      {datos?.hoja?.error && <p className="err" role="alert">{datos.hoja.error}</p>}
+      {principal && <form className="adm-grid-form" onSubmit={actualizar}>
+        <label className="f">Enlace de la pestaña Inventario<input name="hojaUrl" type="url" defaultValue={datos?.hoja?.url} key={datos?.hoja?.url} required /></label>
+        <button className="btn" disabled={ocupado}>Vincular planilla</button>
+      </form>}
+      {datos?.hoja && <button className="btn" type="button" disabled={ocupado} onClick={() => void actualizar()}>Actualizar vista</button>}
+      {mensaje && <p role="status">{mensaje}</p>}
+    </div>
     <Formulario seccion="stock" titulo="Registrar movimiento o conteo" guardar={guardar}>
       <Elegir nombre="sku" etiqueta="Producto" opciones={P.map(p => [p.id, p.code + " · " + p.n])} />
       <Elegir nombre="tipo" etiqueta="Movimiento" opciones={[["entrada","Entrada"],["salida","Salida"],["devolucion","Devolución"],["conteo","Conteo físico"]]} />
@@ -164,8 +206,8 @@ function Inventario({ gestion, guardar }: GestionProps) {
       <label className="f">Ver alerta bajo este stock<input type="number" min={0} value={minimo} onChange={e => setMinimo(Number(e.target.value))} /></label>
     </div>
     <Tabla encabezados={["SKU", "Producto", "Stock operativo", "Alerta"]} filas={productos.slice(0, 80).map(p => {
-      const n = stockActual(p.stock, gestion.stock.filter(m => m.sku === p.id));
-      return {id:p.id,celdas:[p.code,p.n,n,n <= minimo ? "Stock bajo" : "—"]};
+      const n = datos?.stock[p.id];
+      return {id:p.id,celdas:[p.code,p.n,n ?? "—",n !== undefined && n <= minimo ? "Stock bajo" : "—"]};
     })} />
     <h3>Historial de movimientos</h3>
     <Tabla encabezados={["Fecha","Producto","Movimiento","Unidades","Referencia"]} filas={[...gestion.stock].reverse().map(m => ({id:m.id,celdas:[m.fecha,nombre(m.sku),m.tipo,m.cantidad,m.referencia]}))} />
@@ -276,6 +318,7 @@ export function PanelCami(props: VistaProps & { salir: () => Promise<void>; avis
       setGestion(await api<GestionCami>("cami"));
       setError("");
       props.avisar("Registro guardado");
+      await props.recargar();
     } catch {
       setError("El registro quedó guardado. Recarga la página para actualizar la vista.");
     }
@@ -315,7 +358,7 @@ export function PanelCami(props: VistaProps & { salir: () => Promise<void>; avis
         {!gestion && !error && ["comisiones","inventario","facturas","servicios","saldos"].includes(modulo) && <p role="status">Cargando registros…</p>}
         {gestion && <>
           {modulo === "comisiones" && <Comisiones gestion={gestion} guardar={guardar} datos={props.datos} />}
-          {modulo === "inventario" && <Inventario gestion={gestion} guardar={guardar} />}
+          {modulo === "inventario" && <Inventario gestion={gestion} guardar={guardar} principal={props.datos.puedeGestionarAcceso} />}
           {modulo === "facturas" && !documentos && <Vencimientos gestion={gestion} guardar={guardar} datos={props.datos} />}
           {modulo === "servicios" && <Vencimientos gestion={gestion} guardar={guardar} datos={props.datos} servicios />}
           {modulo === "saldos" && <Saldos gestion={gestion} guardar={guardar} />}

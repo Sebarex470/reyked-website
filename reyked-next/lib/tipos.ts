@@ -76,4 +76,5 @@ export interface DatosAdmin {
   costos: Record<string, number>;
   /** Precios netos publicados desde el panel; si falta el id, rige el catálogo. */
   precios: Record<string, number>;
+  stock: Record<string, number>;
 }
