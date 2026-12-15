@@ -83,3 +83,13 @@
   .cami-nav button{white-space:nowrap}
 }
 @media(max-width:440px){.cami-modulos,.cami-fases{grid-template-columns:minmax(0,1fr)}}
+
+.lector-inventario { margin: 16px 0; }
+.lector-inventario .adm-grid-form, .lector-celular .adm-grid-form { margin-top: 16px; }
+.lector-vinculo { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.lector-qr { width: 224px; height: 224px; background: white; border-radius: 8px; overflow: hidden; }
+.lector-resultado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.lector-celular { max-width: 520px; }
+.lector-celular .btn { min-height: 44px; }
+.lector-video { display: block; width: 100%; max-height: 50vh; border-radius: 8px; background: #111; margin-bottom: 12px; }
+.lector-video[hidden] { display: none; }

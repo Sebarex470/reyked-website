@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { P, aplicarPrecio } from "@/data/productos";
+import { P, aplicarPrecio, productoPorId } from "@/data/productos";
 import { calcularIva } from "@/lib/iva";
 import { estadoVencimiento, saldoCuenta, saldoDocumento, type GestionCami, type SeccionGestion } from "@/lib/gestion-cami";
 import { api, clp, hoyChile } from "./api";
@@ -10,6 +10,7 @@ import { Productos } from "./Productos";
 import { Caja } from "./Operacion";
 import { Pedidos } from "./Pedidos";
 import { Facturas } from "./Facturas";
+import { LectorInventario } from "./LectorInventario";
 
 const modulos = [
   ["costos", "Costos y precios", "Registrar costos y publicar precios de venta."],
@@ -45,8 +46,8 @@ function Elegir({ nombre, etiqueta, opciones, opcional = false }: {
   </select></label>;
 }
 
-function Formulario({ seccion, titulo, children, guardar, extra }: {
-  seccion: SeccionGestion; titulo: string; children: ReactNode;
+function Formulario({ seccion, titulo, children, guardar, extra, detalles }: {
+  seccion: SeccionGestion; titulo: string; children: ReactNode; detalles?: React.Ref<HTMLDetailsElement>;
   guardar: (datos: object) => Promise<void>; extra?: object;
 }) {
   const id = useRef("");
@@ -69,7 +70,7 @@ function Formulario({ seccion, titulo, children, guardar, extra }: {
       setOcupado(false);
     }
   }
-  return <details className="cami-form">
+  return <details className="cami-form" ref={detalles}>
     <summary>{titulo}</summary>
     <form className="adm-grid-form" onSubmit={enviar}>
       <Campo nombre="fecha" etiqueta={seccion === "documentos" && !extra ? "Fecha de recepción de la factura" : "Fecha"} tipo="date" valor={hoyChile()} />
@@ -180,7 +181,21 @@ export function Inventario({ gestion, guardar, principal = false }: GestionProps
   const [buscar, setBuscar] = useState("");
   const [minimo, setMinimo] = useState(5);
   const productos = P.filter(p => (p.n + " " + p.code).toLowerCase().includes(buscar.toLowerCase()));
-  const nombre = (id: string) => P.find(p => p.id === id)?.n ?? id;
+  const nombre = (id: string) => productoPorId[id]?.n ?? id;
+  const movimiento = useRef<HTMLDetailsElement>(null);
+  function usarProducto(id: string, reemplazar: boolean) {
+    const detalles = movimiento.current;
+    const selector = detalles?.querySelector<HTMLSelectElement>('select[name="sku"]');
+    const cantidad = detalles?.querySelector<HTMLInputElement>('input[name="cantidad"]');
+    if (!selector || !detalles) return;
+    if (selector.value && selector.value !== id) {
+      if (!reemplazar) return;
+      if (cantidad) cantidad.value = "";
+    }
+    selector.value = id;
+    detalles.open = true;
+    if (reemplazar) selector.focus();
+  }
   return <>
     <p className="fine">Los conteos y movimientos de esta pantalla actualizan la tienda. Un conteo reemplaza el stock de ese producto.</p>
     <div className="panel pad">
@@ -195,7 +210,13 @@ export function Inventario({ gestion, guardar, principal = false }: GestionProps
       {datos?.hoja && <button className="btn" type="button" disabled={ocupado} onClick={() => void actualizar()}>Actualizar vista</button>}
       {mensaje && <p role="status">{mensaje}</p>}
     </div>
-    <Formulario seccion="stock" titulo="Registrar movimiento o conteo" guardar={guardar}>
+    <LectorInventario principal={principal}
+      alIdentificar={id => {
+        setBuscar(productoPorId[id].code);
+        usarProducto(id, false);
+      }}
+      alUsar={id => usarProducto(id, true)} />
+    <Formulario seccion="stock" titulo="Registrar movimiento o conteo" guardar={guardar} detalles={movimiento}>
       <Elegir nombre="sku" etiqueta="Producto" opciones={P.map(p => [p.id, p.code + " · " + p.n])} />
       <Elegir nombre="tipo" etiqueta="Movimiento" opciones={[["entrada","Entrada"],["salida","Salida"],["devolucion","Devolución"],["conteo","Conteo físico"]]} />
       <Campo nombre="cantidad" etiqueta="Unidades (total contado si es recuento)" tipo="number" />
