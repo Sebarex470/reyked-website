@@ -8,9 +8,13 @@ import type { DatosAdmin, Gasto, Pedido } from "@/lib/tipos";
 
 export const GET = admin(async (_req, _ctx, acceso) => {
   const st = getStore();
-  const [pedidos, gastos, aj, costos, precios] = await Promise.all([st.list<Pedido>("pedidos"), st.list<Gasto>("gastos"), ajustes(), costosGuardados(), preciosGuardados()]);
+  const principal = acceso.rol === "propietario";
+  const [pedidos, gastos, aj, costos, precios] = await Promise.all([
+    st.list<Pedido>("pedidos"), principal ? st.list<Gasto>("gastos") : [], principal ? ajustes() : { presupuesto: 0 },
+    costosGuardados(), preciosGuardados(),
+  ]);
   pedidos.sort((a, b) => b.fecha.localeCompare(a.fecha));
   gastos.sort((a, b) => b.fecha.localeCompare(a.fecha));
-  const datos: DatosAdmin = { pedidos: await pedidosConEmision(st, pedidos), gastos, ajustes: aj, costos, precios, dtemiteDisponible: Boolean(configuracionDte()), puedeGestionarAcceso: acceso.rol === "propietario" };
+  const datos: DatosAdmin = { pedidos: await pedidosConEmision(st, pedidos), gastos, ajustes: aj, costos, precios, dtemiteDisponible: Boolean(configuracionDte()), puedeGestionarAcceso: principal };
   return NextResponse.json(datos);
 });

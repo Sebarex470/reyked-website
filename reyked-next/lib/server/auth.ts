@@ -119,3 +119,9 @@ export function admin<C = unknown>(fn: HandlerAutenticado<C>): Handler<C> {
     }
   };
 }
+
+export function adminPrincipal<C = unknown>(fn: Handler<C>): Handler<C> {
+  return admin((req, ctx, acceso) => acceso.rol === "propietario"
+    ? fn(req, ctx)
+    : Promise.resolve(NextResponse.json({ error: "Disponible solo en la administración principal." }, { status: 403 })));
+}

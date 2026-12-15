@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { PanelCami } from "./PanelCami";
 import { useCallback, useEffect, useState } from "react";
 import type { DatosAdmin } from "@/lib/tipos";
 import { api, NoAutenticado } from "./api";
@@ -30,7 +32,8 @@ export interface VistaProps {
   avisar: (m: string) => void;
 }
 
-export function AdminApp() {
+export function AdminApp({ espacioCami = false }: { espacioCami?: boolean }) {
+  const router = useRouter();
   const [estado, setEstado] = useState<"cargando" | "fuera" | "dentro">("cargando");
   const [datos, setDatos] = useState<DatosAdmin | null>(null);
   const [tab, setTab] = useState<Tab>("resumen");
@@ -39,14 +42,16 @@ export function AdminApp() {
 
   const recargar = useCallback(async () => {
     try {
-      setDatos(await api<DatosAdmin>("datos"));
+      const nuevos = await api<DatosAdmin>("datos");
+      if (!nuevos.puedeGestionarAcceso && !espacioCami) { router.replace("/admin/cami"); return; }
+      setDatos(nuevos);
       setEstado("dentro");
       setError("");
     } catch (e) {
       if (e instanceof NoAutenticado) setEstado("fuera");
       else { setError(e instanceof Error ? e.message : "Error"); setEstado((s) => (s === "cargando" ? "fuera" : s)); }
     }
-  }, []);
+  }, [espacioCami, router]);
 
   useEffect(() => { void recargar(); }, [recargar]);
 
@@ -56,16 +61,24 @@ export function AdminApp() {
   };
 
   if (estado === "cargando") return <div className="adm-wrap"><p>Cargando…</p></div>;
-  if (estado === "fuera") return <Login onOk={recargar} errorInicial={error} />;
+  if (estado === "fuera") return <Login onOk={recargar} errorInicial={error} espacioCami={espacioCami} />;
 
   const props: VistaProps = { datos: datos!, recargar, avisar };
+  async function salir() {
+    await api("logout", "POST").catch(() => {});
+    setDatos(null);
+    setTab("resumen");
+    setEstado("fuera");
+  }
+  if (espacioCami) return <PanelCami {...props} salir={salir} aviso={aviso} />;
   return (
     <div className="adm-wrap">
       <header className="adm-head">
-        <div className="logo">REY<b>KED</b><small>Administración</small></div>
+        <div className="logo">REY<b>KED</b><small>Administración principal</small></div>
         <div className="btnrow">
+          <a className="btn" href="/admin/cami">Espacio de Cami</a>
           <a className="btn" href="/">Ver tienda</a>
-          <button className="btn" onClick={async () => { await api("logout", "POST").catch(() => {}); setDatos(null); setTab("resumen"); setEstado("fuera"); }}>Cerrar sesión</button>
+          <button className="btn" onClick={salir}>Cerrar sesión</button>
         </div>
       </header>
       <nav className="adm-tabs" aria-label="Secciones">
@@ -87,7 +100,7 @@ export function AdminApp() {
   );
 }
 
-function Login({ onOk, errorInicial }: { onOk: () => Promise<void>; errorInicial: string }) {
+function Login({ onOk, errorInicial, espacioCami }: { onOk: () => Promise<void>; errorInicial: string; espacioCami: boolean }) {
   const [err, setErr] = useState(errorInicial);
   const [busy, setBusy] = useState(false);
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
@@ -107,7 +120,7 @@ function Login({ onOk, errorInicial }: { onOk: () => Promise<void>; errorInicial
   return (
     <div className="adm-login">
       <form className="box" onSubmit={enviar}>
-        <div className="logo">REY<b>KED</b><small>Administración</small></div>
+        <div className="logo">REY<b>KED</b><small>{espacioCami ? "Administración de Cami" : "Administración principal"}</small></div>
         <h1>Iniciar sesión</h1>
         <label className="f">Usuario<input name="user" autoComplete="username" required /></label>
         <label className="f">Contraseña<input name="password" type="password" autoComplete="current-password" required /></label>

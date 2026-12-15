@@ -15,18 +15,20 @@ const positivo = (v: unknown): v is number => typeof v === "number" && Number.is
 const uuid = (v: unknown): v is string => typeof v === "string" && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(v);
 const error = (m: string, status = 400) => NextResponse.json({ error: m }, { status });
 
-export const GET = admin(async (_req, { params }: Contexto) => {
+export const GET = admin(async (_req, { params }: Contexto, acceso) => {
   const { seccion } = await params;
   if (!seccionValida(seccion)) return error("Sección inexistente.", 404);
+  if (acceso.rol !== "propietario" && seccion !== "caja") return error("Disponible solo en la administración principal.", 403);
   const filas = await getStore().list<{ fecha?: string; mes?: string }>(colecciones[seccion]);
   return NextResponse.json(filas.sort((a, b) => (b.fecha ?? b.mes ?? "").localeCompare(a.fecha ?? a.mes ?? "")), {
     headers: { "Cache-Control": "private, no-store" },
   });
 });
 
-export const POST = admin(async (req, { params }: Contexto) => {
+export const POST = admin(async (req, { params }: Contexto, acceso) => {
   const { seccion } = await params;
   if (!seccionValida(seccion)) return error("Sección inexistente.", 404);
+  if (acceso.rol !== "propietario" && seccion !== "caja") return error("Disponible solo en la administración principal.", 403);
   const b = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!b || typeof b !== "object" || Array.isArray(b)) return error("Revisa los datos ingresados.");
   const st = getStore();

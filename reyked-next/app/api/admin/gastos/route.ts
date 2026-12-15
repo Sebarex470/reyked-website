@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
-import { admin } from "@/lib/server/auth";
+import { adminPrincipal } from "@/lib/server/auth";
 import { getStore } from "@/lib/server/store";
 import type { Gasto } from "@/lib/tipos";
 
-export const POST = admin(async (req) => {
+export const POST = adminPrincipal(async (req) => {
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const g: Gasto = {
     id: crypto.randomBytes(4).toString("hex"),

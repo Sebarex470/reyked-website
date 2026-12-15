@@ -101,7 +101,7 @@ export function Operacion(props: VistaProps) {
 const cajaInicial: CajaEntrada = {
   fecha: "", fondo: 0, ventasMostrador: 0, otrosIngresos: 0, salidas: 0, contado: 0, nota: "",
 };
-function Caja({ datos, avisar }: VistaProps) {
+export function Caja({ datos, avisar }: VistaProps) {
   const registros = useRegistros("caja", avisar);
   const [entrada, setEntrada] = useState<CajaEntrada>(() => ({ ...cajaInicial, fecha: hoy() }));
   const [contado, setContado] = useState("");
