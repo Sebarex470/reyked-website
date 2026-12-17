@@ -93,3 +93,13 @@
 .lector-celular .btn { min-height: 44px; }
 .lector-video { display: block; width: 100%; max-height: 50vh; border-radius: 8px; background: #111; margin-bottom: 12px; }
 .lector-video[hidden] { display: none; }
+
+.rk-alertas{background:var(--surface);margin-block:14px;border:1px solid var(--line);border-left:5px solid var(--signal)}
+.rk-alertas summary{padding:12px 15px;cursor:pointer}
+.rk-alertas strong{margin-right:12px}
+.rk-alertas>div{padding:0 15px 14px}
+.rk-alertas .adm-scroll{max-height:340px;overflow:auto}
+.rk-alertas th{position:sticky;top:0;background:var(--surface);color:var(--ink)}
+.rk-compartir{background:var(--bg);padding:14px;margin-bottom:16px}
+.rk-compartir p{margin:5px 0 10px}
+.rk-compartir .btn{padding:7px 14px}

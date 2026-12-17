@@ -1,5 +1,7 @@
 "use client";
 
+import { Reposicion } from "./Reposicion";
+
 import { useRouter } from "next/navigation";
 import type { GestionCami } from "@/lib/gestion-cami";
 import { Inventario, PanelCami } from "./PanelCami";
@@ -83,6 +85,7 @@ export function AdminApp({ espacioCami = false }: { espacioCami?: boolean }) {
           <button className="btn" onClick={salir}>Cerrar sesión</button>
         </div>
       </header>
+      <Reposicion datos={props.datos} />
       <nav className="adm-tabs" aria-label="Secciones">
         {TABS.filter(([id]) => id !== "acceso" || datos?.puedeGestionarAcceso).map(([k, n]) => (
           <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => setTab(k)}>{n}</button>

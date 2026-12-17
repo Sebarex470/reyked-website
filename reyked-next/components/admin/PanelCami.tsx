@@ -1,5 +1,7 @@
 "use client";
 
+import { Reposicion } from "./Reposicion";
+
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { P, aplicarPrecio, productoPorId } from "@/data/productos";
 import { calcularIva } from "@/lib/iva";
@@ -224,9 +226,9 @@ export function Inventario({ gestion, guardar, principal = false }: GestionProps
     </Formulario>
     <div className="adm-grid-form">
       <label className="f">Buscar producto<input type="search" value={buscar} onChange={e => setBuscar(e.target.value)} /></label>
-      <label className="f">Ver alerta bajo este stock<input type="number" min={0} value={minimo} onChange={e => setMinimo(Number(e.target.value))} /></label>
+      <label className="f">Umbral de vista previa (solo esta tabla)<input type="number" min={0} value={minimo} onChange={e => setMinimo(Number(e.target.value))} /></label>
     </div>
-    <Tabla encabezados={["SKU", "Producto", "Stock operativo", "Alerta"]} filas={productos.slice(0, 80).map(p => {
+    <Tabla encabezados={["SKU", "Producto", "Stock operativo", "Alerta"]} filas={productos.map(p => {
       const n = datos?.stock[p.id];
       return {id:p.id,celdas:[p.code,p.n,n ?? "—",n !== undefined && n <= minimo ? "Stock bajo" : "—"]};
     })} />
@@ -353,6 +355,7 @@ export function PanelCami(props: VistaProps & { salir: () => Promise<void>; avis
         <button className="btn" onClick={props.salir}>Cerrar sesión</button>
       </div>
     </header>
+    <Reposicion datos={props.datos} />
     <div className="cami-layout">
       <nav className="cami-nav" aria-label="Módulos de Cami">
         <button aria-current={modulo === "inicio" ? "page" : undefined} onClick={() => setModulo("inicio")}>Plan estratégico</button>

@@ -415,3 +415,29 @@ html:has(.cookie-notice[open]){overflow:hidden}
 .chips.sub .chip.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .more{display:flex;justify-content:center;margin-top:22px}
 .step button:disabled{opacity:.4;cursor:not-allowed}
+
+/* Ayuda de la tienda y del panel */
+.rk-chat-abrir{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:41;border-radius:30px;padding:13px 18px;display:flex;align-items:center;gap:9px;background:var(--brand-navy);color:white;border:2px solid white;font-weight:600;box-shadow:0 3px 16px #001c3526}
+.rk-chat-abrir .i{color:var(--signal)}
+.rk-chat{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) auto;padding:0;margin:0;width:min(390px,calc(100vw - 24px));max-width:none;max-height:none;overflow:hidden;border:1px solid var(--line);border-radius:16px;color:var(--ink);background:var(--surface);box-shadow:0 12px 48px #00152733}
+.rk-chat::backdrop{background:#00152740}
+.rk-chat-cuerpo{height:min(580px,calc(100dvh - 36px - env(safe-area-inset-bottom)));display:grid;grid-template-rows:auto 1fr auto auto}
+.rk-chat header,.rk-chat footer,.rk-chat form{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px}
+.rk-chat header{background:var(--brand-navy);color:white;font-size:19px}
+.rk-chat button{color:inherit;background:none;border:0}
+.rk-chat header button{font-size:28px;line-height:1;width:40px;height:40px}
+.rk-chat-lista{overflow-y:auto;overscroll-behavior:contain;padding:16px;overflow-wrap:anywhere}
+.rk-chat-lista p{margin:0 0 12px}
+.rk-chat .rk-pregunta{width:fit-content;max-width:90%;margin:16px 0 8px auto;background:var(--brand);color:var(--brand-ink);padding:9px 12px;border-radius:12px 12px 0 12px}
+.rk-respuesta{background:var(--bg);border-radius:12px 12px 12px 0;padding:12px;white-space:pre-line}
+.rk-respuesta a{display:block;margin-top:8px;padding:8px;border-top:1px solid var(--line);text-underline-offset:3px}
+.rk-ideas{display:flex;gap:6px;flex-wrap:wrap}
+.rk-ideas button{border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:14px}
+.rk-ideas button:hover{background:var(--bg)}
+.rk-chat form{border-top:1px solid var(--line);padding-bottom:0}
+.rk-chat form input{min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font:inherit;background:var(--surface);color:var(--ink)}
+.rk-chat form button{background:var(--signal);color:var(--signal-ink);font-weight:600;padding:10px 12px;border-radius:6px}
+.rk-chat footer{font-size:14px}
+.rk-chat footer button{color:var(--muted);text-decoration:underline}
+@media(max-width:600px){.rk-chat-abrir span{display:none}.rk-chat-abrir{padding:13px}}
+@media print{.rk-chat,.rk-chat-abrir{display:none}}

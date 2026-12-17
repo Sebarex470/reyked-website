@@ -16,12 +16,12 @@ export default function Nosotros() {
       <h1>Nosotros</h1>
       <div className="about">
         <div>
-          <p>Reyked es una empresa de Concepción dedicada a las necesidades de sus clientes. Vendemos productos de aseo y seguridad industrial con atención personalizada y proactiva.</p>
-          <p>Trabajamos con responsabilidad, compromiso y calidad. Queremos ser una de las mejores empresas del rubro, reconocida por su calidad y su compromiso con el medio ambiente.</p>
+          <p>Somos Reyked. En nuestro local de {STORE_ADDRESS} atendemos a vecinos, empresas y equipos de mantención de edificios, obras y comercios.</p>
+          <p>Si estás reponiendo insumos, trae tu lista o mándala por WhatsApp. Nos sirve saber las medidas y el formato que usas, desde el tamaño de las bolsas de basura hasta el largo de los rollos de papel.</p>
         </div>
         <div className="vm">
-          <div><b>Visión</b><span>Ser una empresa líder en el país en aseo y productos industriales, con una estructura ágil, dinámica y sólida.</span></div>
-          <div><b>Misión</b><span>Ofrecer productos de higiene, aseo y seguridad industrial de calidad, con soluciones eficientes que cubran por completo cada necesidad.</span></div>
+          <div><b>Para el aseo diario</b><span>Papeles, químicos de limpieza, paños, mopas, bolsas y contenedores.</span></div>
+          <div><b>Para tu equipo y tu espacio</b><span>Guantes, protección auditiva, conos, cintas de demarcación e insumos para embalaje.</span></div>
         </div>
       </div>
       <section className="sec">
