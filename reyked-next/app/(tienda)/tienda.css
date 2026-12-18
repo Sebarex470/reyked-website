@@ -1,51 +1,11 @@
-body:has(header.main){margin:0}
-header.main{background:var(--surface)}
-.local-rk{padding-top:clamp(16px,3vw,40px)}
-.local-rk>.hero{display:grid;grid-template-columns:1fr 1fr;padding-block:0;border-radius:12px;--mx:32%;--my:35%}
-.local-rk>.hero h1{text-transform:none}
-.presentacion{position:relative;padding:clamp(24px,4vw,56px);align-self:center}
-.ubicacion{display:inline-flex;gap:7px;align-items:center;text-decoration:none;color:var(--brand);font-weight:600}
-.ubicacion:hover{text-decoration:underline}
-.local-rk .presentacion h1{font-size:clamp(48px,5.7vw,78px);line-height:1;letter-spacing:-.025em;margin:18px 0}
-.presentacion p{font-size:clamp(17px,1.5vw,20px);line-height:1.45;color:var(--muted);margin:0 0 26px;max-width:39ch}
-.presentacion .btn{border-radius:6px;padding:12px 18px;font-size:16px}
-.presentacion .primary{background:var(--signal);border-color:var(--signal);color:var(--signal-ink)}
-.foto-local{display:block;position:relative;min-height:320px;overflow:hidden}
-.foto-local img{object-fit:cover;object-position:center 58%}
-.foto-local div{display:flex;align-items:center;flex-wrap:wrap;gap:2px 14px;justify-content:space-between;position:absolute;bottom:18px;left:18px;right:18px;background:var(--surface);color:var(--ink);border-radius:6px;padding:12px 18px}
-.foto-local span{color:var(--brand);font-weight:600}
-.foto-local:hover span{text-decoration:underline}
-.local-rk .sec-h h2,.visitanos h2{font-size:clamp(27px,3vw,36px);text-transform:none}
-.local-rk .sec-h a,.visitanos a{font-weight:600;text-underline-offset:4px}
-.local-rk .sec{margin-top:clamp(26px,3.5vw,44px)}
-.familias-lista{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--surface);padding:20px 0;border-radius:10px;row-gap:16px}
-.familias-lista a{display:flex;align-items:center;flex-direction:column;text-decoration:none;text-align:center;color:var(--ink);font-weight:600;line-height:1.2;padding-inline:8px;gap:12px}
-.familias-lista a+a{border-left:1px solid var(--line)}
-.familias-lista a:hover{color:var(--brand);text-decoration:underline;text-underline-offset:4px}
-.familias-lista span{width:min(100%,90px);aspect-ratio:1;background:white;border-radius:6px;position:relative}
-.familias-lista img{object-fit:contain;padding:4px}
-.visitanos{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding:30px 0;margin-top:36px}
-.visitanos p{margin:8px 0 0}
-.card{border-radius:8px;overflow:hidden}
-.card .tag{border-radius:3px}
-@media(max-width:940px){
-  .familias-lista{grid-template-columns:repeat(4,1fr)}
-  .familias-lista a:nth-child(5){border-left:0}
-  .presentacion .btn{padding:11px 12px;font-size:15px}
-}
+/* La portada conserva los estilos originales definidos en globals.css. */
+body:has(header.main):not(:has(main > .hero)){margin:0}
+:where(body:not(:has(main > .hero))) header.main{background:var(--surface)}
+:where(main:not(:has(> .hero))) .card{border-radius:8px;overflow:hidden}
+:where(main:not(:has(> .hero))) .card .tag{border-radius:3px}
 @media(max-width:760px){
-  .local-rk>.hero{grid-template-columns:1fr;--mx:54%;--my:22%}
-  .foto-local{min-height:0;height:clamp(204px,55vw,290px)}
-  .foto-local div{bottom:10px;left:10px;right:10px;padding:9px 12px;font-size:14px}
-  .presentacion{padding:22px 18px}
-  .local-rk .presentacion h1{margin:10px 0;font-size:clamp(38px,10vw,52px)}
-  .presentacion p{margin-bottom:16px}
-  .familias-lista{font-size:14px}
-  .familias-lista a{padding-inline:4px;overflow-wrap:anywhere}
-  .familias-lista span{width:min(100%,66px)}
-  .local-rk .sec-h a{font-size:14px}
-  .top .top-hours span,.top .top-links>a:first-child{display:none}
-  .top .top-inner{align-items:center;gap:4px}
-  .top .top-whatsapp{padding:0;border:none;font-size:12px}
+  :where(body:not(:has(main > .hero))) .top .top-hours span,
+  :where(body:not(:has(main > .hero))) .top .top-links>a:first-child{display:none}
+  :where(body:not(:has(main > .hero))) .top .top-inner{align-items:center;gap:4px}
+  :where(body:not(:has(main > .hero))) .top .top-whatsapp{padding:0;border:none;font-size:12px}
 }
-@media(max-width:380px){.familias-lista{grid-template-columns:repeat(3,1fr)}.familias-lista a+a{border:0}}
