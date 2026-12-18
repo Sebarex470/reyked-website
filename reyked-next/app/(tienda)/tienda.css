@@ -1,11 +1,12 @@
 body:has(header.main){margin:0}
 header.main{background:var(--surface)}
 .local-rk{padding-top:clamp(16px,3vw,40px)}
-.vitrina{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border-radius:12px;overflow:hidden}
-.presentacion{padding:clamp(24px,4vw,56px);align-self:center}
+.local-rk>.hero{display:grid;grid-template-columns:1fr 1fr;padding-block:0;border-radius:12px;--mx:32%;--my:35%}
+.local-rk>.hero h1{text-transform:none}
+.presentacion{position:relative;padding:clamp(24px,4vw,56px);align-self:center}
 .ubicacion{display:inline-flex;gap:7px;align-items:center;text-decoration:none;color:var(--brand);font-weight:600}
 .ubicacion:hover{text-decoration:underline}
-.presentacion h1{font-size:clamp(48px,5.7vw,78px);line-height:1;letter-spacing:-.025em;margin:18px 0}
+.local-rk .presentacion h1{font-size:clamp(48px,5.7vw,78px);line-height:1;letter-spacing:-.025em;margin:18px 0}
 .presentacion p{font-size:clamp(17px,1.5vw,20px);line-height:1.45;color:var(--muted);margin:0 0 26px;max-width:39ch}
 .presentacion .btn{border-radius:6px;padding:12px 18px;font-size:16px}
 .presentacion .primary{background:var(--signal);border-color:var(--signal);color:var(--signal-ink)}
@@ -33,11 +34,11 @@ header.main{background:var(--surface)}
   .presentacion .btn{padding:11px 12px;font-size:15px}
 }
 @media(max-width:760px){
-  .vitrina{grid-template-columns:1fr}
+  .local-rk>.hero{grid-template-columns:1fr;--mx:54%;--my:22%}
   .foto-local{min-height:0;height:clamp(204px,55vw,290px)}
   .foto-local div{bottom:10px;left:10px;right:10px;padding:9px 12px;font-size:14px}
   .presentacion{padding:22px 18px}
-  .presentacion h1{margin:10px 0;font-size:clamp(38px,10vw,52px)}
+  .local-rk .presentacion h1{margin:10px 0;font-size:clamp(38px,10vw,52px)}
   .presentacion p{margin-bottom:16px}
   .familias-lista{font-size:14px}
   .familias-lista a{padding-inline:4px;overflow-wrap:anywhere}
